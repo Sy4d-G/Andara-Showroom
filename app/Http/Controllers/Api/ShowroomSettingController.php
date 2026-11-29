@@ -35,9 +35,14 @@ class ShowroomSettingController extends Controller
     {
         $validated = $request->validate([
             'nama_showroom' => ['sometimes', 'required', 'string', 'max:255'],
+            'tagline' => ['nullable', 'string', 'max:255'],
             'no_whatsapp' => ['sometimes', 'required', 'string', 'max:50'],
             'alamat' => ['nullable', 'string'],
-            'jam_operasional' => ['nullable', 'string', 'max:100'],
+            'jam_operasional' => ['nullable', 'string', 'max:150'],
+            'maps_embed_url' => ['nullable', 'url', 'max:1000'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
+            'facebook_url' => ['nullable', 'url', 'max:255'],
+            'tiktok_url' => ['nullable', 'url', 'max:255'],
             'template_pesan_wa' => ['nullable', 'string'],
         ]);
 

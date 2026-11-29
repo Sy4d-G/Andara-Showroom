@@ -14,12 +14,16 @@ Route::get('/motor/meta/filters', [PublicMotorController::class, 'filterMeta'])-
 Route::get('/motor/{id}', [PublicMotorController::class, 'show'])->name('api.motor.show');
 Route::get('/kontak', [PublicMotorController::class, 'kontak'])->name('api.kontak');
 
-// Auth Routes
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+// Auth Routes (Rate limited to prevent brute-force attempts — FR-25)
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('login');
 
 // Protected Admin Routes
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
+    Route::put('/me', [AuthController::class, 'updateProfile'])->name('api.me.update');
+    Route::put('/me/password', [AuthController::class, 'updatePassword'])->name('api.me.password');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
 
     // Dashboard Statistics
