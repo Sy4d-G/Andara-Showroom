@@ -96,6 +96,38 @@
                 </div>
 
                 <div>
+                    <p class="px-3 text-xs font-semibold text-slate-400">Pengaturan &amp; Akun</p>
+                    <ul class="mt-2 space-y-1">
+                        <li>
+                            <a
+                                href="{{ route('admin.settings.index') }}"
+                                @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif
+                                class="owner-nav-link flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                            >
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                </svg>
+                                <span>Pengaturan Toko</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="{{ route('admin.profile.index') }}"
+                                @if (request()->routeIs('admin.profile.*')) aria-current="page" @endif
+                                class="owner-nav-link flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                            >
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                <span>Profil Saya</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
                     <p class="px-3 text-xs font-semibold text-slate-400">Situs Publik</p>
                     <ul class="mt-2 space-y-1">
                         <li>
@@ -171,6 +203,8 @@
                         <li><a href="{{ route('admin.motors.index') }}" @if (request()->routeIs('admin.motors.*')) aria-current="page" @endif class="owner-nav-link flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-white/10">Unit Motor</a></li>
                         <li><a href="{{ route('admin.transactions.index') }}" @if (request()->routeIs('admin.transactions.*')) aria-current="page" @endif class="owner-nav-link flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-white/10">Transaksi Penjualan</a></li>
                         <li><a href="{{ route('admin.reports.index') }}" @if (request()->routeIs('admin.reports.*')) aria-current="page" @endif class="owner-nav-link flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-white/10">Laporan Keuangan</a></li>
+                        <li><a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif class="owner-nav-link flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-white/10">Pengaturan Toko</a></li>
+                        <li><a href="{{ route('admin.profile.index') }}" @if (request()->routeIs('admin.profile.*')) aria-current="page" @endif class="owner-nav-link flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-white/10">Profil Saya</a></li>
                         <li><a href="{{ route('catalog.index') }}" class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-300 hover:bg-white/10">Katalog Publik</a></li>
                     </ul>
                     <div class="mt-4 border-t border-white/10 pt-3">

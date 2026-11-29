@@ -86,6 +86,8 @@
                 <a href="{{ route('catalog.index', ['tipe_motor' => 'Sport']) }}" @if (request()->routeIs('catalog.index') && request('tipe_motor') === 'Sport') aria-current="page" @endif class="nav-link inline-flex min-h-11 items-center px-4 text-sm font-semibold text-slate-300 hover:text-white">Motor Sport</a>
                 <a href="{{ route('catalog.index', ['tipe_motor' => 'Trail']) }}" @if (request()->routeIs('catalog.index') && request('tipe_motor') === 'Trail') aria-current="page" @endif class="nav-link inline-flex min-h-11 items-center px-4 text-sm font-semibold text-slate-300 hover:text-white">Motor Trail</a>
                 <a href="{{ route('home') }}#merek" class="nav-link inline-flex min-h-11 items-center px-4 text-sm font-semibold text-slate-300 hover:text-white">Merek</a>
+                <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif class="nav-link inline-flex min-h-11 items-center px-4 text-sm font-semibold text-slate-300 hover:text-white">Tentang Kami</a>
+                <a href="{{ route('contact') }}" @if (request()->routeIs('contact')) aria-current="page" @endif class="nav-link inline-flex min-h-11 items-center px-4 text-sm font-semibold text-slate-300 hover:text-white">Kontak</a>
             </div>
         </nav>
 
@@ -110,6 +112,8 @@
                 <a href="{{ route('catalog.index', ['tipe_motor' => 'Matic']) }}" class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Motor Matic</a>
                 <a href="{{ route('catalog.index', ['tipe_motor' => 'Sport']) }}" class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Motor Sport</a>
                 <a href="{{ route('catalog.index', ['tipe_motor' => 'Trail']) }}" class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Motor Trail</a>
+                <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Tentang Kami</a>
+                <a href="{{ route('contact') }}" @if (request()->routeIs('contact')) aria-current="page" @endif class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Kontak</a>
                 <a data-public-auth-link href="{{ route('web.login') }}" class="mt-2 flex min-h-11 items-center justify-center rounded border border-white/20 px-3 text-sm font-semibold text-white hover:bg-white/10">Masuk Admin</a>
             </nav>
         </div>
@@ -136,6 +140,8 @@
                         <li><a href="{{ route('catalog.index') }}" class="hover:text-white">Katalog Semua Unit</a></li>
                         <li><a href="{{ route('catalog.index', ['tipe_motor' => 'Matic']) }}" class="hover:text-white">Unit Matic</a></li>
                         <li><a href="{{ route('catalog.index', ['tipe_motor' => 'Sport']) }}" class="hover:text-white">Unit Sport</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-white">Tentang Kami</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-white">Kontak &amp; Lokasi</a></li>
                         <li><a data-public-auth-link href="{{ route('web.login') }}" class="hover:text-white">Masuk Panel Admin</a></li>
                     </ul>
                 </div>

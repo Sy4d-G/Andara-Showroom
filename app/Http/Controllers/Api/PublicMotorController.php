@@ -139,9 +139,14 @@ class PublicMotorController extends Controller
             'success' => true,
             'data' => [
                 'nama_showroom' => $setting?->nama_showroom ?? 'Andara Motor',
-                'no_whatsapp' => $setting?->no_whatsapp ?? '6281234567890',
-                'alamat' => $setting?->alamat ?? 'Jl. Andara Raya No. 88, Jakarta Selatan',
-                'jam_operasional' => $setting?->jam_operasional ?? 'Senin - Sabtu 08:00 - 17:00 WIB',
+                'tagline' => $setting?->tagline ?? 'Showroom Motor Bekas Berkualitas & Transparan',
+                'no_whatsapp' => $setting?->no_whatsapp ?? '6282298213826',
+                'alamat' => $setting?->alamat ?? 'Andara Motor, RT 01/RW 04, Desa Pancawati, Kecamatan Klari, Kabupaten Karawang, Jawa Barat 41371 (seberang pintu masuk Puri Kosambi)',
+                'jam_operasional' => $setting?->jam_operasional ?? 'Buka Setiap Hari: 08:00-18:00 WIB, Kecuali Hari Libur Nasional',
+                'maps_embed_url' => $setting?->maps_embed_url,
+                'instagram_url' => $setting?->instagram_url,
+                'facebook_url' => $setting?->facebook_url,
+                'tiktok_url' => $setting?->tiktok_url,
                 'template_pesan_wa' => $setting?->template_pesan_wa,
             ],
         ]);
