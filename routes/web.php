@@ -8,6 +8,8 @@ Route::view('/motor', 'public.catalog')->name('catalog.index');
 Route::get('/motor/{id}', fn (int $id) => view('public.detail', ['motorId' => $id]))
     ->whereNumber('id')
     ->name('catalog.show');
+Route::view('/tentang', 'public.about')->name('about');
+Route::view('/kontak', 'public.contact')->name('contact');
 
 // Admin Authentication UI (consumes POST /api/login)
 Route::view('/login', 'auth.login')->name('web.login');
@@ -28,4 +30,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         ->whereNumber('id')
         ->name('transactions.show');
     Route::view('/laporan', 'admin.reports.index')->name('reports.index');
+    
+    // Pengaturan Showroom & Profil Akun
+    Route::view('/pengaturan', 'admin.settings.index')->name('settings.index');
+    Route::view('/profil', 'admin.profile.index')->name('profile.index');
 });

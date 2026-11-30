@@ -96,4 +96,68 @@ class AuthApiTest extends TestCase
 
         $this->assertCount(0, $this->admin->fresh()->tokens);
     }
+
+    public function test_owner_can_update_profile(): void
+    {
+        $token = $this->admin->createToken('auth-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->putJson('/api/me', [
+                'name' => 'Pemilik Andara Motor',
+                'username' => 'owner_andara',
+                'email' => 'owner@andaramotor.com',
+            ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.name', 'Pemilik Andara Motor')
+            ->assertJsonPath('data.username', 'owner_andara');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->admin->id,
+            'email' => 'owner@andaramotor.com',
+        ]);
+    }
+
+    public function test_owner_can_update_password_with_valid_current_password(): void
+    {
+        $token = $this->admin->createToken('auth-token')->plainTextToken;
+
+        $failResponse = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->putJson('/api/me/password', [
+                'current_password' => 'salah123',
+                'password' => 'rahasiaBaru123',
+                'password_confirmation' => 'rahasiaBaru123',
+            ]);
+
+        $failResponse->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+
+        $okResponse = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->putJson('/api/me/password', [
+                'current_password' => 'admin123',
+                'password' => 'rahasiaBaru123',
+                'password_confirmation' => 'rahasiaBaru123',
+            ]);
+
+        $okResponse->assertStatus(200)
+            ->assertJsonPath('success', true);
+    }
+
+    public function test_login_endpoint_is_rate_limited_and_register_route_is_disabled(): void
+    {
+        $this->get('/register')->assertNotFound();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', [
+                'login' => 'admin',
+                'password' => 'wrongpassword',
+            ])->assertStatus(401);
+        }
+
+        $this->postJson('/api/login', [
+            'login' => 'admin',
+            'password' => 'wrongpassword',
+        ])->assertStatus(429);
+    }
 }

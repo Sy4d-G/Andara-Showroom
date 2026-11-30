@@ -20,6 +20,13 @@ import {
     initAdminTransactionShow,
     initAdminTransactionsIndex,
 } from './admin-sales.js';
+import {
+    attachDetailShareAndLightbox,
+    initAdminProfile,
+    initAdminSettings,
+    initPublicAbout,
+    initPublicContact,
+} from './admin-settings.js';
 
 let cachedKontak = null;
 
@@ -555,6 +562,8 @@ async function initPublicDetail() {
             btn.classList.remove('border-line');
         });
     });
+    // Share buttons (FR-09) & Lightbox zoom (FR-07)
+    attachDetailShareAndLightbox(root, motor, galleryPhotos);
 
     // Load related available units
     const relatedRes = await apiFetch(`/motor?merk=${encodeURIComponent(motor.merk)}&per_page=5`);
@@ -1112,5 +1121,13 @@ document.addEventListener('DOMContentLoaded', () => {
         initAdminTransactionShow(ensureAdminAuthenticated, loadKontak);
     } else if (page === 'admin-reports-index') {
         initAdminReportsIndex(ensureAdminAuthenticated, loadKontak);
-    }
+    } else if (page === 'admin-settings-index') {
+        initAdminSettings(ensureAdminAuthenticated);
+    } else if (page === 'admin-profile-index') {
+        initAdminProfile(ensureAdminAuthenticated);
+    } else if (page === 'public-about') {
+        initPublicAbout(loadKontak, hydrateShellKontak);
+    } else if (page === 'public-contact') {
+        initPublicContact(loadKontak, hydrateShellKontak);
+    } 
 });
