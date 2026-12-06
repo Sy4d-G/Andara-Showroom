@@ -8,7 +8,7 @@
     {{-- 1. Full-Bleed Hero Showroom Banner --}}
     <section class="relative overflow-hidden bg-ink text-white">
         <img
-            src="{{ asset('images/motorcycles/Andara Scooter Dealership at Dusk.png') }}"
+            src="{{ asset('images/motorcycles/Andara Motor Motorcycle Showroom.webp') }}"
             alt="Showroom Andara Motor dengan unit skuter merah saat senja"
             width="2138"
             height="735"

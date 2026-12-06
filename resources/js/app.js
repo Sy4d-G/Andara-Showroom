@@ -455,12 +455,7 @@ async function initPublicDetail() {
 
             <div class="lg:col-span-5">
                 <div class="rounded-xl border border-line bg-white p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        ${statusBadgeHtml(motor.status)}
-                        <span class="text-xs font-semibold text-muted tabular-nums">ID Unit: #${escapeHtml(motor.id)}</span>
-                    </div>
-
-                    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                         ${escapeHtml(motor.nama_motor)}
                     </h1>
 
@@ -472,13 +467,10 @@ async function initPublicDetail() {
                     </div>
 
                     ${!isSold ? `
-                        <div class="mt-5 space-y-2.5">
+                        <div class="mt-5">
                             <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-wa w-full text-base">
                                 Tanya via WhatsApp
                             </a>
-                            <p class="text-center text-xs text-muted">
-                                Pesan WhatsApp otomatis mencantumkan nama motor, tahun, dan harga unit ini.
-                            </p>
                         </div>
                     ` : ''}
 

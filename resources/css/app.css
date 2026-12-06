@@ -207,6 +207,33 @@
     box-shadow: inset 3px 0 0 0 var(--color-brand);
 }
 
+.admin-sidebar-scroll {
+    --scrollbar-thumb: #64748b;
+    --scrollbar-track: #111318;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+    .admin-sidebar-scroll {
+        scrollbar-width: auto;
+    }
+
+    .admin-sidebar-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 9999px;
+    }
+
+    .admin-sidebar-scroll::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+    }
+}
+
 @keyframes heroRise {
     from {
         opacity: 0;
