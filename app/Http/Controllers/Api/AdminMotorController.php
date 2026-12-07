@@ -20,16 +20,25 @@ class AdminMotorController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', 'in:tersedia,booking,terjual'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'merk' => ['nullable', 'string', 'max:100'],
+            'sort_by' => ['nullable', 'string', 'max:50'],
+            'sort_order' => ['nullable', 'string', 'max:10'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $query = Motor::with('photos');
 
         // Status filter
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        if (! empty($validated['status'])) {
+            $query->where('status', $validated['status']);
         }
 
         // Search keyword
-        if ($request->filled('search')) {
-            $search = $request->input('search');
+        if (! empty($validated['search'])) {
+            $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('nama_motor', 'like', "%{$search}%")
                     ->orWhere('merk', 'like', "%{$search}%")
@@ -38,20 +47,20 @@ class AdminMotorController extends Controller
         }
 
         // Merk filter
-        if ($request->filled('merk')) {
-            $query->where('merk', $request->input('merk'));
+        if (! empty($validated['merk'])) {
+            $query->where('merk', $validated['merk']);
         }
 
         // Sorting
-        $sortBy = $request->input('sort_by', 'created_at');
+        $sortBy = $validated['sort_by'] ?? 'created_at';
         $allowedSorts = ['harga_beli', 'harga_jual', 'tahun', 'created_at', 'status', 'nama_motor'];
         if (! in_array($sortBy, $allowedSorts, true)) {
             $sortBy = 'created_at';
         }
-        $sortOrder = strtolower($request->input('sort_order', 'desc')) === 'asc' ? 'asc' : 'desc';
+        $sortOrder = strtolower($validated['sort_order'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortOrder);
 
-        $perPage = min((int) $request->input('per_page', 15), 100);
+        $perPage = max(1, min((int) ($validated['per_page'] ?? 15), 100));
         $motors = $query->paginate($perPage);
 
         return response()->json([
@@ -122,11 +131,18 @@ class AdminMotorController extends Controller
         $motor = Motor::with('photos')->findOrFail($id);
         $data = $request->validated();
 
-        $updatedMotor = DB::transaction(function () use ($request, $motor, $data) {
+        if ($motor->salesTransaction()->exists() && $request->filled('status') && $request->input('status') !== 'terjual') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Status unit yang sudah tercatat terjual tidak dapat diubah kembali.',
+            ], 422);
+        }
+
+        $oldFotoUtama = null;
+
+        $updatedMotor = DB::transaction(function () use ($request, $motor, $data, &$oldFotoUtama) {
             if ($request->hasFile('foto_utama')) {
-                if ($motor->foto_utama && Storage::disk('public')->exists($motor->foto_utama)) {
-                    Storage::disk('public')->delete($motor->foto_utama);
-                }
+                $oldFotoUtama = $motor->foto_utama;
                 $data['foto_utama'] = $request->file('foto_utama')->store('motors', 'public');
             }
 
@@ -146,6 +162,10 @@ class AdminMotorController extends Controller
             return $motor->fresh(['photos', 'salesTransaction']);
         });
 
+        if ($oldFotoUtama && Storage::disk('public')->exists($oldFotoUtama)) {
+            Storage::disk('public')->delete($oldFotoUtama);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Data motor berhasil diperbarui.',
@@ -160,20 +180,28 @@ class AdminMotorController extends Controller
     {
         $motor = Motor::with('photos')->findOrFail($id);
 
+        if ($motor->salesTransaction()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unit motor tidak dapat dihapus karena sudah tercatat dalam riwayat transaksi penjualan.',
+            ], 409);
+        }
+
+        $filesToDelete = array_values(array_filter([
+            $motor->foto_utama,
+            ...$motor->photos->pluck('foto_path')->all(),
+        ]));
+
         DB::transaction(function () use ($motor) {
-            if ($motor->foto_utama && Storage::disk('public')->exists($motor->foto_utama)) {
-                Storage::disk('public')->delete($motor->foto_utama);
-            }
-
-            foreach ($motor->photos as $photo) {
-                if (Storage::disk('public')->exists($photo->foto_path)) {
-                    Storage::disk('public')->delete($photo->foto_path);
-                }
-                $photo->delete();
-            }
-
+            $motor->photos()->delete();
             $motor->delete();
         });
+
+        foreach ($filesToDelete as $filePath) {
+            if (Storage::disk('public')->exists($filePath)) {
+                Storage::disk('public')->delete($filePath);
+            }
+        }
 
         return response()->json([
             'success' => true,

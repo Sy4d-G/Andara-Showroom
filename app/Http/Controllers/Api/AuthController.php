@@ -33,7 +33,11 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken('admin-api-token')->plainTextToken;
+        $user->tokens()->whereNotNull('expires_at')->where('expires_at', '<', now())->delete();
+
+        $expirationMinutes = (int) config('sanctum.expiration', 480);
+        $expiresAt = $expirationMinutes > 0 ? now()->addMinutes($expirationMinutes) : null;
+        $token = $user->createToken('admin-api-token', ['*'], $expiresAt)->plainTextToken;
 
         return response()->json([
             'success' => true,
@@ -113,11 +117,17 @@ class AuthController extends Controller
             'password' => Hash::make($request->validated('password')),
         ]);
 
+        $currentTokenId = $user->currentAccessToken()?->id;
+        $user->tokens()
+            ->when($currentTokenId, fn ($query) => $query->where('id', '!=', $currentTokenId))
+            ->delete();
+
         return response()->json([
             'success' => true,
             'message' => 'Password berhasil diperbarui.',
         ]);
     }
+
     /**
      * Revoke current token and logout.
      */

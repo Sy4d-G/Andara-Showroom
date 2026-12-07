@@ -17,64 +17,81 @@ class PublicMotorController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', 'in:tersedia,booking,terjual,all'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'merk' => ['nullable', 'string', 'max:100'],
+            'tipe_motor' => ['nullable', 'string', 'max:100'],
+            'tahun_min' => ['nullable', 'integer', 'min:1900', 'max:2100'],
+            'tahun_max' => ['nullable', 'integer', 'min:1900', 'max:2100'],
+            'harga_min' => ['nullable', 'integer', 'min:0'],
+            'harga_max' => ['nullable', 'integer', 'min:0'],
+            'sort_by' => ['nullable', 'string', 'max:50'],
+            'sort_order' => ['nullable', 'string', 'max:10'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
         $query = Motor::query();
 
         // Default to 'tersedia' unless explicit filter is provided
-        if ($request->filled('status')) {
-            if ($request->input('status') !== 'all') {
-                $query->where('status', $request->input('status'));
+        if (! empty($validated['status'])) {
+            if ($validated['status'] !== 'all') {
+                $query->where('status', $validated['status']);
             }
         } else {
             $query->where('status', 'tersedia');
         }
 
-        // Search keyword
-        if ($request->filled('search')) {
-            $search = $request->input('search');
+        // Search keyword (exclude 'kondisi' so marketing words like "sporty" do not pollute category searches)
+        if (! empty($validated['search'])) {
+            $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('nama_motor', 'like', "%{$search}%")
                     ->orWhere('merk', 'like', "%{$search}%")
-                    ->orWhere('tipe_motor', 'like', "%{$search}%")
-                    ->orWhere('kondisi', 'like', "%{$search}%");
+                    ->orWhere('tipe_motor', 'like', "%{$search}%");
             });
         }
 
         // Filter by Merk
-        if ($request->filled('merk')) {
-            $query->where('merk', $request->input('merk'));
+        if (! empty($validated['merk'])) {
+            $query->where('merk', $validated['merk']);
         }
 
-        // Filter by Tipe Motor
-        if ($request->filled('tipe_motor')) {
-            $query->where('tipe_motor', $request->input('tipe_motor'));
+        // Filter by Tipe Motor (merge Bebek Sport into Sport)
+        if (! empty($validated['tipe_motor'])) {
+            if (strcasecmp($validated['tipe_motor'], 'Sport') === 0) {
+                $query->whereIn('tipe_motor', ['Sport', 'Bebek Sport']);
+            } else {
+                $query->where('tipe_motor', $validated['tipe_motor']);
+            }
         }
 
         // Filter by Year range
-        if ($request->filled('tahun_min')) {
-            $query->where('tahun', '>=', (int) $request->input('tahun_min'));
+        if (isset($validated['tahun_min'])) {
+            $query->where('tahun', '>=', (int) $validated['tahun_min']);
         }
-        if ($request->filled('tahun_max')) {
-            $query->where('tahun', '<=', (int) $request->input('tahun_max'));
+        if (isset($validated['tahun_max'])) {
+            $query->where('tahun', '<=', (int) $validated['tahun_max']);
         }
 
         // Filter by Price range
-        if ($request->filled('harga_min')) {
-            $query->where('harga_jual', '>=', (int) $request->input('harga_min'));
+        if (isset($validated['harga_min'])) {
+            $query->where('harga_jual', '>=', (int) $validated['harga_min']);
         }
-        if ($request->filled('harga_max')) {
-            $query->where('harga_jual', '<=', (int) $request->input('harga_max'));
+        if (isset($validated['harga_max'])) {
+            $query->where('harga_jual', '<=', (int) $validated['harga_max']);
         }
 
         // Sorting
-        $sortBy = $request->input('sort_by', 'created_at');
+        $sortBy = $validated['sort_by'] ?? 'created_at';
         $allowedSorts = ['harga_jual', 'tahun', 'jarak_tempuh', 'created_at', 'nama_motor'];
         if (! in_array($sortBy, $allowedSorts, true)) {
             $sortBy = 'created_at';
         }
-        $sortOrder = strtolower($request->input('sort_order', 'desc')) === 'asc' ? 'asc' : 'desc';
+        $sortOrder = strtolower($validated['sort_order'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortOrder);
 
-        $perPage = min((int) $request->input('per_page', 12), 50);
+        $perPage = max(1, min((int) ($validated['per_page'] ?? 12), 50));
         $motors = $query->paginate($perPage);
 
         return response()->json([
@@ -108,7 +125,11 @@ class PublicMotorController extends Controller
     public function filterMeta(): JsonResponse
     {
         $merks = Motor::query()->distinct()->pluck('merk')->sort()->values();
-        $tipeMotors = Motor::query()->distinct()->pluck('tipe_motor')->sort()->values();
+        $tipeMotors = Motor::query()->distinct()->pluck('tipe_motor')
+            ->map(fn ($t) => strcasecmp((string) $t, 'Bebek Sport') === 0 ? 'Sport' : $t)
+            ->unique()
+            ->sort()
+            ->values();
 
         $tahunMin = (int) (Motor::query()->min('tahun') ?? 2015);
         $tahunMax = (int) (Motor::query()->max('tahun') ?? date('Y'));

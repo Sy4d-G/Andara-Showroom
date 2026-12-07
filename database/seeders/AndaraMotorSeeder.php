@@ -4,12 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Motor;
 use App\Models\MotorPhoto;
-use App\Models\SalesTransaction;
 use App\Models\ShowroomSetting;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AndaraMotorSeeder extends Seeder
 {
@@ -19,12 +18,14 @@ class AndaraMotorSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Default Admin User
+        $initialPassword = env('ADMIN_INITIAL_PASSWORD', app()->isProduction() ? Str::password(16) : 'admin123');
+
         User::updateOrCreate(
             ['email' => 'admin@andaramotor.com'],
             [
                 'name' => 'Mohamed Ali Irsyad Ginting',
                 'username' => 'admin',
-                'password' => Hash::make('admin123'),
+                'password' => Hash::make($initialPassword),
                 'role' => 'admin',
                 'email_verified_at' => now(),
             ]
@@ -305,93 +306,24 @@ class AndaraMotorSeeder extends Seeder
                     'Yamaha Blue Trail Adventure WR155',
                 ],
             ],
-            // Sold Motors with Sales Transactions attached below
-            [
-                'nama_motor' => 'Yamaha Grand Filano Neo Dull Blue',
-                'merk' => 'Yamaha',
-                'tipe_motor' => 'Matic',
-                'tahun' => 2023,
-                'harga_beli' => 19000000,
-                'harga_jual' => 22500000,
-                'kondisi' => 'Kondisi mulus orisinil terawat',
-                'jarak_tempuh' => 8900,
-                'surat_surat' => 'Lengkap BPKB, STNK',
-                'pajak' => 'Hidup',
-                'garansi' => 'Garansi 1 Bulan',
-                'status' => 'terjual',
-                'deskripsi' => 'Desain retro eropa dengan panel instrumen TFT sub-display canggih.',
-                'photos' => [],
-            ],
-            [
-                'nama_motor' => 'Honda Supra GTR 150 Exclusive Matte Red',
-                'merk' => 'Honda',
-                'tipe_motor' => 'Bebek Sport',
-                'tahun' => 2020,
-                'harga_beli' => 11800000,
-                'harga_jual' => 14700000,
-                'kondisi' => 'Mesin sehat DOHC 6 percepatan, siap jarak jauh',
-                'jarak_tempuh' => 28400,
-                'surat_surat' => 'Lengkap BPKB, STNK',
-                'pajak' => 'Hidup',
-                'garansi' => 'Garansi 14 Hari',
-                'status' => 'terjual',
-                'deskripsi' => 'Bebek penjelajah 150cc 6-speed kopling manual, ban tubeless tapak lebar.',
-                'photos' => [],
-            ],
         ];
 
         foreach ($motorsData as $m) {
             $photos = $m['photos'] ?? [];
             unset($m['photos']);
 
-            $motor = Motor::create($m);
+            $motor = Motor::updateOrCreate(
+                ['nama_motor' => $m['nama_motor']],
+                $m
+            );
 
             foreach ($photos as $caption) {
-                MotorPhoto::create([
+                MotorPhoto::firstOrCreate([
                     'motor_id' => $motor->id,
                     'foto_path' => 'motors/sample-'.$motor->id.'.jpg',
                     'caption' => $caption,
                 ]);
             }
-        }
-
-        // 4. Create Historical Sales Transactions for Sold Motors
-        $soldFilano = Motor::where('nama_motor', 'like', '%Grand Filano%')->first();
-        if ($soldFilano) {
-            SalesTransaction::updateOrCreate(
-                ['kode_transaksi' => 'TRX-20261015-001'],
-                [
-                    'motor_id' => $soldFilano->id,
-                    'nama_pembeli' => 'Dimas Prasetyo',
-                    'no_telepon_pembeli' => '081288776655',
-                    'alamat_pembeli' => 'Jl. Margonda Raya No. 45, Beji, Depok',
-                    'tanggal_transaksi' => Carbon::parse('2026-10-15'),
-                    'harga_beli' => $soldFilano->harga_beli,
-                    'harga_jual' => $soldFilano->harga_jual,
-                    'keuntungan' => $soldFilano->harga_jual - $soldFilano->harga_beli,
-                    'metode_pembayaran' => 'Transfer Bank',
-                    'catatan' => 'Pembeli transfer lunas via BCA. Pengiriman unit ke Depok.',
-                ]
-            );
-        }
-
-        $soldSupra = Motor::where('nama_motor', 'like', '%Supra GTR%')->first();
-        if ($soldSupra) {
-            SalesTransaction::updateOrCreate(
-                ['kode_transaksi' => 'TRX-20261102-002'],
-                [
-                    'motor_id' => $soldSupra->id,
-                    'nama_pembeli' => 'Agus Wicaksono',
-                    'no_telepon_pembeli' => '085712349876',
-                    'alamat_pembeli' => 'Jl. Cilandak KKO No. 12, Jakarta Selatan',
-                    'tanggal_transaksi' => Carbon::parse('2026-11-02'),
-                    'harga_beli' => $soldSupra->harga_beli,
-                    'harga_jual' => $soldSupra->harga_jual,
-                    'keuntungan' => $soldSupra->harga_jual - $soldSupra->harga_beli,
-                    'metode_pembayaran' => 'Cash',
-                    'catatan' => 'Pembayaran tunai di kasir showroom Andara Motor.',
-                ]
-            );
         }
     }
 }

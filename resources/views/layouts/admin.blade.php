@@ -169,27 +169,27 @@
 
         <div class="flex min-w-0 flex-1 flex-col">
             <header class="sticky top-0 z-30 border-b border-line bg-white print:hidden">
-                <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-3">
+                <div class="flex min-h-16 flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+                    <div class="flex min-w-0 items-center gap-3">
                         <button
                             type="button"
                             data-menu-toggle
                             aria-controls="admin-mobile-nav"
                             aria-expanded="false"
                             aria-label="Buka menu navigasi panel"
-                            class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-ink hover:bg-surface lg:hidden"
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink hover:bg-surface lg:hidden"
                         >
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="M4 7h16M4 12h16M4 17h16" />
                             </svg>
                         </button>
-                        <div>
-                            <p class="text-xs font-semibold text-muted lg:hidden">Andara Motor</p>
-                            <h1 class="text-base font-bold text-ink sm:text-lg">@yield('page_title', 'Panel Admin')</h1>
+                        <div class="min-w-0">
+                            <p class="truncate text-xs font-semibold text-muted lg:hidden">Andara Motor</p>
+                            <h1 class="truncate text-base font-bold text-ink sm:text-lg">@yield('page_title', 'Panel Admin')</h1>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                         @yield('header_actions')
                         <a href="{{ route('catalog.index') }}" class="btn-secondary hidden text-sm sm:inline-flex">
                             Lihat Katalog

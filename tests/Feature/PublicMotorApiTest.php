@@ -159,4 +159,71 @@ class PublicMotorApiTest extends TestCase
             ->assertJsonPath('data.nama_showroom', 'Andara Motor')
             ->assertJsonPath('data.no_whatsapp', '6281234567890');
     }
+
+    public function test_sport_filter_merges_bebek_sport_and_excludes_matic(): void
+    {
+        Motor::create([
+            'nama_motor' => 'Yamaha Aerox Sporty Matic',
+            'merk' => 'Yamaha',
+            'tipe_motor' => 'Matic',
+            'tahun' => 2023,
+            'harga_beli' => 21000000,
+            'harga_jual' => 24900000,
+            'kondisi' => 'Sporty abis seperti baru',
+            'jarak_tempuh' => 5000,
+            'surat_surat' => 'Lengkap',
+            'pajak' => 'Hidup',
+            'status' => 'tersedia',
+        ]);
+
+        Motor::create([
+            'nama_motor' => 'Kawasaki Ninja 250 FI',
+            'merk' => 'Kawasaki',
+            'tipe_motor' => 'Sport',
+            'tahun' => 2022,
+            'harga_beli' => 42000000,
+            'harga_jual' => 48000000,
+            'kondisi' => 'Mulus',
+            'jarak_tempuh' => 9000,
+            'surat_surat' => 'Lengkap',
+            'pajak' => 'Hidup',
+            'status' => 'tersedia',
+        ]);
+
+        Motor::create([
+            'nama_motor' => 'Suzuki Satria F150 Fi',
+            'merk' => 'Suzuki',
+            'tipe_motor' => 'Bebek Sport',
+            'tahun' => 2021,
+            'harga_beli' => 13000000,
+            'harga_jual' => 16000000,
+            'kondisi' => 'Kencang standar',
+            'jarak_tempuh' => 15000,
+            'surat_surat' => 'Lengkap',
+            'pajak' => 'Hidup',
+            'status' => 'tersedia',
+        ]);
+
+        $response = $this->getJson('/api/motor?tipe_motor=Sport');
+
+        $response->assertStatus(200)
+            ->assertJsonCount(2, 'data');
+
+        $names = collect($response->json('data'))->pluck('nama_motor')->all();
+        $this->assertContains('Kawasaki Ninja 250 FI', $names);
+        $this->assertContains('Suzuki Satria F150 Fi', $names);
+        $this->assertNotContains('Yamaha Aerox Sporty Matic', $names);
+
+        $searchRes = $this->getJson('/api/motor?search=sporty');
+        $searchRes->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.nama_motor', 'Yamaha Aerox Sporty Matic');
+    }
+
+    public function test_invalid_query_parameters_return_422_instead_of_500(): void
+    {
+        $this->getJson('/api/motor?per_page=-100')->assertStatus(422);
+        $this->getJson('/api/motor?search[]=a')->assertStatus(422);
+        $this->getJson('/api/motor?sort_order[]=asc')->assertStatus(422);
+    }
 }

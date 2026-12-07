@@ -1,11 +1,18 @@
 const TOKEN_KEY = 'andara_admin_token';
 const USER_KEY = 'andara_admin_user';
 
-const STANDIN_PHOTOS = [
+const MATIC_STANDIN_PHOTOS = [
     '/images/motorcycles/photo-f44715247-960.jpg',
     '/images/motorcycles/photo-f105187321-960.jpg',
     '/images/motorcycles/photo-f130098625-500.jpg',
+    '/images/motorcycles/photo-f13967336-960.jpg',
+];
+
+const SPORT_STANDIN_PHOTOS = [
     '/images/motorcycles/photo-f152528080-960.jpg',
+];
+
+const MANUAL_STANDIN_PHOTOS = [
     '/images/motorcycles/photo-f193629767-960.jpg',
 ];
 
@@ -113,30 +120,23 @@ export function statusBadgeHtml(status) {
         tersedia: {
             label: 'Tersedia',
             classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-            dot: 'bg-emerald-600',
         },
         booking: {
             label: 'Dipesan',
             classes: 'bg-amber-50 text-amber-900 border-amber-200',
-            dot: 'bg-amber-500',
         },
         terjual: {
             label: 'Terjual',
             classes: 'bg-red-50 text-red-800 border-red-200',
-            dot: 'bg-red-600',
         },
     };
 
     const item = map[status] || {
         label: escapeHtml(status || 'Tersedia'),
         classes: 'bg-slate-100 text-slate-800 border-slate-200',
-        dot: 'bg-slate-500',
     };
 
-    return `<span class="inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 text-xs font-semibold tracking-tight ${item.classes}">
-        <span class="h-1.5 w-1.5 rounded-full ${item.dot}" aria-hidden="true"></span>
-        ${item.label}
-    </span>`;
+    return `<span class="inline-flex items-center rounded border px-2.5 py-0.5 text-xs font-semibold tracking-tight ${item.classes}">${item.label}</span>`;
 }
 
 export function statusTextHtml(status) {
@@ -163,16 +163,27 @@ export function statusTextHtml(status) {
     return `<span class="text-xs font-semibold tracking-tight ${item.classes}">${item.label}</span>`;
 }
 
-export function getStandinPhoto(id = 0) {
-    const index = Math.abs(Number(id) || 0) % STANDIN_PHOTOS.length;
-    return STANDIN_PHOTOS[index];
+export function getStandinPhoto(motorOrId = 0, tipeMotor = '') {
+    const isObject = typeof motorOrId === 'object' && motorOrId !== null;
+    const rawId = isObject ? motorOrId.id : motorOrId;
+    const rawTipe = String(isObject ? (motorOrId.tipe_motor ?? tipeMotor) : tipeMotor).toLowerCase();
+
+    let pool = MATIC_STANDIN_PHOTOS;
+    if (rawTipe.includes('sport')) {
+        pool = SPORT_STANDIN_PHOTOS;
+    } else if (rawTipe.includes('trail') || rawTipe.includes('bebek')) {
+        pool = MANUAL_STANDIN_PHOTOS;
+    }
+
+    const index = Math.abs(Number(rawId) || 0) % pool.length;
+    return pool[index];
 }
 
 export function getMotorPhotoUrl(motor) {
     if (motor?.foto_utama) {
         return motor.foto_utama;
     }
-    return getStandinPhoto(motor?.id ?? 0);
+    return getStandinPhoto(motor);
 }
 
 const DEFAULT_WA_NUMBER = '6282298213826';
@@ -193,7 +204,7 @@ export function buildMotorWhatsappUrl(motor, kontak) {
 
 export function renderMotorCard(motor, kontak) {
     const photoUrl = escapeHtml(getMotorPhotoUrl(motor));
-    const fallbackUrl = escapeHtml(getStandinPhoto(motor.id));
+    const fallbackUrl = escapeHtml(getStandinPhoto(motor));
     const waUrl = escapeHtml(buildMotorWhatsappUrl(motor, kontak));
     const detailUrl = `/motor/${encodeURIComponent(motor.id)}`;
 

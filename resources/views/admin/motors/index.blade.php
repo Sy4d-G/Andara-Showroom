@@ -15,8 +15,8 @@
 
     <section aria-label="Filter inventori motor" class="mb-6 rounded-lg border border-line bg-white p-4">
         <search>
-            <form id="admin-motor-filter" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
+            <form id="admin-motor-filter" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-12">
+                <div class="xl:col-span-4">
                     <label for="admin-filter-search" class="block text-xs font-semibold text-muted">Cari Nama / Merk / Tipe</label>
                     <input
                         id="admin-filter-search"
@@ -27,14 +27,14 @@
                     >
                 </div>
 
-                <div>
+                <div class="xl:col-span-3">
                     <label for="admin-filter-merk" class="block text-xs font-semibold text-muted">Merk</label>
                     <select id="admin-filter-merk" name="merk" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-ink">
                         <option value="">Semua Merk</option>
                     </select>
                 </div>
 
-                <div>
+                <div class="xl:col-span-2">
                     <label for="admin-filter-status" class="block text-xs font-semibold text-muted">Status Stok</label>
                     <select id="admin-filter-status" name="status" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-ink">
                         <option value="">Semua Status</option>
@@ -44,9 +44,9 @@
                     </select>
                 </div>
 
-                <div class="flex items-end gap-2">
+                <div class="flex min-w-0 flex-wrap items-end gap-2 sm:col-span-2 xl:col-span-3">
                     <button type="submit" class="btn-dark flex-1 text-sm">Terapkan</button>
-                    <button id="admin-filter-reset" type="button" class="btn-secondary text-sm">Reset</button>
+                    <button id="admin-filter-reset" type="button" class="btn-secondary flex-1 sm:flex-initial text-sm">Reset</button>
                 </div>
             </form>
         </search>

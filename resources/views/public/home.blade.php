@@ -5,39 +5,45 @@
 @section('meta_description', 'Showroom motor bekas Andara Motor. Cek stok tersedia, detail surat, pajak, dan kilometer secara transparan.')
 
 @section('content')
-    {{-- 1. Full-Bleed Hero Showroom Banner --}}
-    <section class="relative overflow-hidden bg-ink text-white">
-        <img
-            src="{{ asset('images/motorcycles/Andara Scooter Dealership at Dusk.png') }}"
-            alt="Showroom Andara Motor dengan unit skuter merah saat senja"
-            width="2138"
-            height="735"
-            fetchpriority="high"
-            decoding="async"
-            class="absolute inset-0 h-full w-full object-cover object-[74%_center] sm:object-[68%_center] lg:object-right"
-        >
-        <div
-            aria-hidden="true"
-            class="absolute inset-0 bg-gradient-to-r from-[#0c0e13]/92 via-[#0c0e13]/68 to-[#0c0e13]/15"
-        ></div>
-        <div
-            aria-hidden="true"
-            class="absolute inset-0 bg-gradient-to-t from-[#0c0e13]/92 via-[#0c0e13]/20 to-transparent"
-        ></div>
+    {{-- 1. Responsive Hero Showroom Banner (Editorial Split on Mobile -> Full-Bleed on Desktop) --}}
+    <section class="relative overflow-hidden bg-[#0c0e13] text-white">
+        <div class="relative aspect-[16/9] w-full overflow-hidden lg:static lg:aspect-auto">
+            <img
+                src="{{ asset('images/motorcycles/showroom-andara-motor-hero.jpg') }}"
+                alt="Tampak depan Showroom Andara Motor beserta deretan unit motor bekas"
+                width="1024"
+                height="575"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-center lg:absolute lg:inset-0 lg:object-[center_38%]"
+            >
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0c0e13] via-[#0c0e13]/55 to-transparent lg:hidden"
+            ></div>
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#0c0e13]/95 via-[#0c0e13]/78 to-[#0c0e13]/30 lg:block"
+            ></div>
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-[#0c0e13]/92 via-[#0c0e13]/20 to-transparent lg:block"
+            ></div>
+        </div>
 
-        <div class="relative z-10 mx-auto flex min-h-[540px] max-w-7xl flex-col justify-between px-4 pb-8 pt-12 sm:px-6 lg:min-h-[calc(100svh-112px)] lg:max-h-[740px] lg:px-8 lg:pb-9 lg:pt-16">
-            <div class="hero-enter my-auto max-w-xl space-y-4 py-6 lg:py-8">
-                <h1 class="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
+        <div class="relative z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-7 pt-1 sm:px-6 sm:pb-9 sm:pt-3 lg:min-h-[calc(100svh-112px)] lg:max-h-[720px] lg:px-8 lg:pb-9 lg:pt-16">
+            <div class="hero-enter -mt-2 space-y-3.5 sm:mt-0 sm:space-y-4 lg:my-auto lg:max-w-xl lg:py-8">
+                <h1 class="text-[1.75rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl">
                     Motor Bekas Pilihan.
-                    <span class="block text-red-500">Surat Lengkap &amp; Jelas.</span>
+                    <span class="mt-0.5 block text-red-500">Surat Lengkap &amp; Jelas.</span>
                 </h1>
 
-                <p class="max-w-md text-base leading-relaxed text-slate-200">
+                <p class="max-w-md text-sm leading-relaxed text-slate-300 sm:text-base sm:text-slate-200">
                     Cek tahun, kilometer, pajak, dan kondisi mesin sebelum datang ke showroom.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3 pt-2">
-                    <a href="{{ route('catalog.index') }}" class="btn-primary">
+                <div class="grid grid-cols-1 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:pt-2">
+                    <a href="{{ route('catalog.index') }}" class="btn-primary w-full sm:w-auto">
                         Lihat Katalog Motor
                     </a>
                     <a
@@ -45,53 +51,53 @@
                         href="https://wa.me/6282298213826"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex min-h-11 items-center justify-center rounded-md border border-white/40 bg-black/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15"
+                        class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-white/35 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15 sm:w-auto"
                     >
                         Tanya via WhatsApp
                     </a>
                 </div>
             </div>
 
-            <div class="grid gap-4 border-t border-white/15 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="flex items-start gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <div class="mt-6 grid grid-cols-2 gap-2.5 border-t border-white/15 pt-4 sm:gap-4 sm:pt-5 lg:mt-0 lg:grid-cols-4">
+                <div class="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] p-3 lg:gap-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-400 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M9 12.75 11.25 15 15 9.75" />
                         <path d="M12 3 4 7v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V7l-8-4Z" />
                     </svg>
-                    <div>
-                        <p class="text-sm font-bold text-white">Surat Terverifikasi</p>
-                        <p class="text-xs text-slate-200">Status BPKB, STNK &amp; faktur tercatat per unit.</p>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white sm:text-sm">Surat Terverifikasi</p>
+                        <p class="mt-0.5 text-[11px] leading-snug text-slate-300 sm:text-xs">Status BPKB, STNK &amp; faktur tercatat per unit.</p>
                     </div>
                 </div>
 
-                <div class="flex items-start gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <div class="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] p-3 lg:gap-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-400 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" />
                         <path d="M12 7v5l3 2" />
                     </svg>
-                    <div>
-                        <p class="text-sm font-bold text-white">Stok Real-Time</p>
-                        <p class="text-xs text-slate-200">Unit terjual langsung hilang dari katalog aktif.</p>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white sm:text-sm">Stok Real-Time</p>
+                        <p class="mt-0.5 text-[11px] leading-snug text-slate-300 sm:text-xs">Unit terjual langsung hilang dari katalog aktif.</p>
                     </div>
                 </div>
 
-                <div class="flex items-start gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <div class="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] p-3 lg:gap-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-400 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3Z" />
                     </svg>
-                    <div>
-                        <p class="text-sm font-bold text-white">Info Mesin Terbuka</p>
-                        <p class="text-xs text-slate-200">Kondisi fisik, kilometer &amp; garansi dicantumkan jelas.</p>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white sm:text-sm">Info Mesin Terbuka</p>
+                        <p class="mt-0.5 text-[11px] leading-snug text-slate-300 sm:text-xs">Kondisi fisik, kilometer &amp; garansi dicantumkan jelas.</p>
                     </div>
                 </div>
 
-                <div class="flex items-start gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <div class="flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] p-3 lg:gap-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-400 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5Z" />
                     </svg>
-                    <div>
-                        <p class="text-sm font-bold text-white">Chat Langsung Showroom</p>
-                        <p class="text-xs text-slate-200">Tanya unit &amp; jadwal cek langsung lewat WhatsApp.</p>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white sm:text-sm">Chat Showroom</p>
+                        <p class="mt-0.5 text-[11px] leading-snug text-slate-300 sm:text-xs">Tanya unit &amp; jadwal cek langsung lewat WhatsApp.</p>
                     </div>
                 </div>
             </div>
@@ -191,7 +197,7 @@
     <section id="merek" aria-labelledby="merek-heading" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
         <div class="mb-5 flex items-center justify-between gap-4">
             <h2 id="merek-heading" class="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-                Merek Unggulan</span>
+                Merek Unggulan
             </h2>
             <button
                 type="button"

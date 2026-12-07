@@ -91,7 +91,7 @@
                                 autocapitalize="none"
                                 spellcheck="false"
                                 enterkeyhint="next"
-                                placeholder="admin@andaramotor.com atau admin"
+                                placeholder="Masukkan email atau username"
                                 class="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink placeholder:text-slate-400 focus:border-brand"
                             >
                         </div>

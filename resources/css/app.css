@@ -331,6 +331,7 @@
     .data-table--stack,
     .data-table--stack thead,
     .data-table--stack tbody,
+    .data-table--stack tfoot,
     .data-table--stack tr,
     .data-table--stack th,
     .data-table--stack td {
@@ -350,7 +351,8 @@
     }
 
     .data-table--stack tbody td,
-    .data-table--stack tbody th {
+    .data-table--stack tbody th,
+    .data-table--stack tfoot td {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -361,12 +363,32 @@
     }
 
     .data-table--stack tbody td::before,
-    .data-table--stack tbody th::before {
+    .data-table--stack tbody th::before,
+    .data-table--stack tfoot td::before {
         content: attr(data-label);
         font-weight: 600;
         font-size: 0.75rem;
         color: var(--color-muted);
         text-align: left;
+    }
+
+    .data-table--stack tfoot tr {
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background: var(--color-surface);
+        padding: 0.75rem;
+    }
+
+    .data-table--stack tfoot th {
+        display: block;
+        text-align: left;
+        padding: 0 0 0.5rem;
+        margin-bottom: 0.25rem;
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    .data-table--stack tfoot th::before {
+        content: none;
     }
 }
 

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ShowroomSetting;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -37,7 +38,7 @@ class ExcelExportService
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $sheet->mergeCells('A2:L2');
-        $sheet->setCellValue('A2', strtoupper($showroomName));
+        $sheet->setCellValueExplicit('A2', strtoupper($showroomName), DataType::TYPE_STRING);
         $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(13);
         $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
@@ -80,17 +81,17 @@ class ExcelExportService
         $no = 1;
         foreach ($transactions as $t) {
             $sheet->setCellValue('A'.$row, $no++);
-            $sheet->setCellValue('B'.$row, $t->kode_transaksi);
-            $sheet->setCellValue('C'.$row, Carbon::parse($t->tanggal_transaksi)->format('d/m/Y'));
-            $sheet->setCellValue('D'.$row, $t->motor?->nama_motor ?? '-');
-            $sheet->setCellValue('E'.$row, ($t->motor?->merk ?? '-').' / '.($t->motor?->tipe_motor ?? '-'));
+            $sheet->setCellValueExplicit('B'.$row, (string) $t->kode_transaksi, DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('C'.$row, Carbon::parse($t->tanggal_transaksi)->format('d/m/Y'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('D'.$row, (string) ($t->motor?->nama_motor ?? '-'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('E'.$row, ($t->motor?->merk ?? '-').' / '.($t->motor?->tipe_motor ?? '-'), DataType::TYPE_STRING);
             $sheet->setCellValue('F'.$row, $t->motor?->tahun ?? '-');
-            $sheet->setCellValue('G'.$row, $t->nama_pembeli);
-            $sheet->setCellValue('H'.$row, $t->no_telepon_pembeli);
+            $sheet->setCellValueExplicit('G'.$row, (string) $t->nama_pembeli, DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('H'.$row, (string) $t->no_telepon_pembeli, DataType::TYPE_STRING);
             $sheet->setCellValue('I'.$row, $t->harga_beli);
             $sheet->setCellValue('J'.$row, $t->harga_jual);
             $sheet->setCellValue('K'.$row, $t->keuntungan);
-            $sheet->setCellValue('L'.$row, $t->metode_pembayaran);
+            $sheet->setCellValueExplicit('L'.$row, (string) $t->metode_pembayaran, DataType::TYPE_STRING);
 
             // Number formatting for currency
             $sheet->getStyle('I'.$row.':K'.$row)->getNumberFormat()->setFormatCode('#,##0');
@@ -134,97 +135,12 @@ class ExcelExportService
 
         return response()->stream(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
+            $writer->setPreCalculateFormulas(false);
             $writer->save('php://output');
         }, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Cache-Control' => 'max-age=0',
-        ]);
-    }
-
-    /**
-     * Export sales transactions to CSV format.
-     */
-    public function exportCsv(Builder $query): StreamedResponse
-    {
-        $transactions = $query->with('motor')
-            ->orderBy('tanggal_transaksi', 'asc')
-            ->get();
-
-        $filename = 'laporan_transaksi_'.Carbon::now()->format('Ymd_His').'.csv';
-
-        return response()->stream(function () use ($transactions) {
-            $handle = fopen('php://output', 'w');
-
-            // UTF-8 BOM for Excel compatibility
-            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-
-            // CSV Header
-            fputcsv($handle, [
-                'No',
-                'Kode Transaksi',
-                'Tanggal',
-                'Unit Motor',
-                'Merk',
-                'Tipe',
-                'Tahun',
-                'Nama Pembeli',
-                'No. Telepon',
-                'Harga Beli',
-                'Harga Jual',
-                'Keuntungan',
-                'Metode Pembayaran',
-            ]);
-
-            $no = 1;
-            $totalBeli = 0;
-            $totalJual = 0;
-            $totalUntung = 0;
-
-            foreach ($transactions as $t) {
-                $totalBeli += $t->harga_beli;
-                $totalJual += $t->harga_jual;
-                $totalUntung += $t->keuntungan;
-
-                fputcsv($handle, [
-                    $no++,
-                    $t->kode_transaksi,
-                    Carbon::parse($t->tanggal_transaksi)->format('Y-m-d'),
-                    $t->motor?->nama_motor ?? '-',
-                    $t->motor?->merk ?? '-',
-                    $t->motor?->tipe_motor ?? '-',
-                    $t->motor?->tahun ?? '-',
-                    $t->nama_pembeli,
-                    $t->no_telepon_pembeli,
-                    $t->harga_beli,
-                    $t->harga_jual,
-                    $t->keuntungan,
-                    $t->metode_pembayaran,
-                ]);
-            }
-
-            // Summary row
-            fputcsv($handle, [
-                'TOTAL',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                $totalBeli,
-                $totalJual,
-                $totalUntung,
-                '',
-            ]);
-
-            fclose($handle);
-        }, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-            'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
     }
 }

@@ -6,6 +6,8 @@ use App\Models\Motor;
 use App\Models\SalesTransaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class ExcelExportApiTest extends TestCase
@@ -67,7 +69,13 @@ class ExcelExportApiTest extends TestCase
     public function test_export_requires_authentication(): void
     {
         $this->getJson('/api/admin/transaksi/export/excel')->assertStatus(401);
-        $this->getJson('/api/admin/transaksi/export/csv')->assertStatus(401);
+    }
+
+    public function test_csv_export_route_is_removed(): void
+    {
+        $this->withHeaders($this->authHeaders())
+            ->get('/api/admin/transaksi/export/csv')
+            ->assertNotFound();
     }
 
     public function test_export_excel_returns_xlsx_file_download(): void
@@ -81,17 +89,51 @@ class ExcelExportApiTest extends TestCase
         $this->assertNotEmpty($response->streamedContent());
     }
 
-    public function test_export_csv_returns_csv_file_download(): void
+    public function test_export_excel_neutralizes_formula_injection(): void
     {
+        $motor = Motor::create([
+            'nama_motor' => '=HYPERLINK("http://evil.example","Klik")',
+            'merk' => 'Kawasaki',
+            'tipe_motor' => 'Sport',
+            'tahun' => 2023,
+            'harga_beli' => 30000000,
+            'harga_jual' => 34000000,
+            'kondisi' => 'Mulus',
+            'jarak_tempuh' => 3000,
+            'surat_surat' => 'Lengkap',
+            'pajak' => 'Hidup',
+            'status' => 'terjual',
+        ]);
+
+        SalesTransaction::create([
+            'kode_transaksi' => 'TRX-20261207-INJ',
+            'motor_id' => $motor->id,
+            'nama_pembeli' => '=SUM(1,2)',
+            'no_telepon_pembeli' => '081299998888',
+            'tanggal_transaksi' => '2026-12-07',
+            'harga_beli' => 30000000,
+            'harga_jual' => 34000000,
+            'keuntungan' => 4000000,
+            'metode_pembayaran' => 'Cash',
+        ]);
+
         $response = $this->withHeaders($this->authHeaders())
-            ->get('/api/admin/transaksi/export/csv');
+            ->get('/api/admin/transaksi/export/excel');
 
         $response->assertStatus(200);
-        $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
-        $this->assertNotEmpty($response->streamedContent());
-        $content = $response->streamedContent();
-        $this->assertStringContainsString('TRX-20261117-001', $content);
-        $this->assertStringContainsString('Dedi Kurniawan', $content);
-        $this->assertStringContainsString('Yamaha NMAX 155', $content);
+        $tmpPath = tempnam(sys_get_temp_dir(), 'andara_xlsx_');
+        file_put_contents($tmpPath, $response->streamedContent());
+
+        try {
+            $spreadsheet = IOFactory::load($tmpPath);
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('D7')->getDataType());
+            $this->assertSame('=HYPERLINK("http://evil.example","Klik")', $sheet->getCell('D7')->getValue());
+            $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('G7')->getDataType());
+            $this->assertSame('=SUM(1,2)', $sheet->getCell('G7')->getValue());
+        } finally {
+            @unlink($tmpPath);
+        }
     }
 }

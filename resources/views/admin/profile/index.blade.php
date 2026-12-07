@@ -64,7 +64,7 @@
 
         <section aria-labelledby="password-update-heading" class="rounded-lg border border-line bg-white p-5 sm:p-6">
             <h2 id="password-update-heading" class="text-base font-bold text-ink">Ubah Password</h2>
-            <p class="mt-1 text-xs text-muted">Gunakan password yang kuat (minimal 6 karakter) untuk menjaga keamanan data transaksi showroom.</p>
+            <p class="mt-1 text-xs text-muted">Gunakan password yang kuat (minimal 8 karakter dengan huruf dan angka) untuk menjaga keamanan data transaksi showroom.</p>
 
             <div id="password-feedback" role="status" hidden class="mt-4"></div>
 
@@ -102,7 +102,7 @@
                         name="password"
                         type="password"
                         required
-                        minlength="6"
+                        minlength="8"
                         autocomplete="new-password"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
                     >
@@ -122,7 +122,7 @@
                         name="password_confirmation"
                         type="password"
                         required
-                        minlength="6"
+                        minlength="8"
                         autocomplete="new-password"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
                     >

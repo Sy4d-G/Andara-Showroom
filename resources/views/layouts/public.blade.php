@@ -43,7 +43,6 @@
                         <option value="Matic" @selected(request('tipe_motor') === 'Matic')>Matic</option>
                         <option value="Sport" @selected(request('tipe_motor') === 'Sport')>Sport</option>
                         <option value="Trail" @selected(request('tipe_motor') === 'Trail')>Trail</option>
-                        <option value="Bebek Sport" @selected(request('tipe_motor') === 'Bebek Sport')>Bebek Sport</option>
                     </select>
                     <button
                         type="submit"
@@ -93,7 +92,7 @@
 
         <div id="public-mobile-menu" hidden class="border-t border-white/10 bg-ink px-4 py-4 text-white md:hidden">
             <search>
-                <form action="{{ route('catalog.index') }}" method="GET" class="mb-4 flex gap-2">
+                <form action="{{ route('catalog.index') }}" method="GET" class="mb-4 flex flex-col gap-2 sm:flex-row">
                     <label for="mobile-search-q" class="sr-only">Cari motor</label>
                     <input
                         id="mobile-search-q"
@@ -103,7 +102,20 @@
                         placeholder="Cari merk atau model..."
                         class="min-h-11 flex-1 rounded-md border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-slate-300"
                     >
-                    <button type="submit" class="btn-primary px-4 text-sm">Cari</button>
+                    <div class="flex gap-2">
+                        <label for="mobile-search-tipe" class="sr-only">Tipe motor</label>
+                        <select
+                            id="mobile-search-tipe"
+                            name="tipe_motor"
+                            class="min-h-11 flex-1 rounded-md border border-white/20 bg-white/10 px-3 text-sm text-white"
+                        >
+                            <option value="" class="bg-ink text-white">Semua Tipe</option>
+                            <option value="Matic" @selected(request('tipe_motor') === 'Matic') class="bg-ink text-white">Matic</option>
+                            <option value="Sport" @selected(request('tipe_motor') === 'Sport') class="bg-ink text-white">Sport</option>
+                            <option value="Trail" @selected(request('tipe_motor') === 'Trail') class="bg-ink text-white">Trail</option>
+                        </select>
+                        <button type="submit" class="btn-primary shrink-0 px-5 text-sm">Cari</button>
+                    </div>
                 </form>
             </search>
             <nav aria-label="Navigasi Mobile" class="space-y-1">

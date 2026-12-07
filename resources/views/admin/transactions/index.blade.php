@@ -57,10 +57,10 @@
                     </select>
                 </div>
 
-                <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
+                <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-5">
                     <button type="submit" class="btn-dark text-sm">Terapkan Filter</button>
                     <button id="tx-filter-reset" type="button" class="btn-secondary text-sm">Reset</button>
-                    <a href="{{ route('admin.reports.index') }}" class="btn-secondary ml-auto text-sm">
+                    <a href="{{ route('admin.reports.index') }}" class="btn-secondary w-full sm:ml-auto sm:w-auto text-sm">
                         Buka Laporan Keuangan
                     </a>
                 </div>

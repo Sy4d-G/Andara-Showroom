@@ -377,7 +377,7 @@ async function initPublicDetail() {
     const isSold = motor.status === 'terjual';
     const waUrl = buildMotorWhatsappUrl(motor, kontak);
     const mainPhoto = getMotorPhotoUrl(motor);
-    const fallbackUrl = getStandinPhoto(motor.id);
+    const fallbackUrl = getStandinPhoto(motor);
     const galleryPhotos = [
         { url: mainPhoto, label: `${motor.nama_motor} tampak utama` },
         ...(Array.isArray(motor.photos)
@@ -898,7 +898,7 @@ async function initAdminMotorsIndex() {
                     <tbody class="divide-y divide-line">
                         ${items.map((m) => {
                             const photo = escapeHtml(getMotorPhotoUrl(m));
-                            const fallback = escapeHtml(getStandinPhoto(m.id));
+                            const fallback = escapeHtml(getStandinPhoto(m));
                             const nextStatus = m.status === 'tersedia' ? 'booking' : 'tersedia';
                             const nextLabel = nextStatus === 'booking' ? 'Tandai Booking' : 'Tandai Tersedia';
                             return `
@@ -935,9 +935,24 @@ async function initAdminMotorsIndex() {
                     </tbody>
                 </table>
             </div>
+            ${res.meta && res.meta.last_page > 1 ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3">
+                    <p class="text-xs text-muted tabular-nums">Halaman ${res.meta.current_page} dari ${res.meta.last_page}</p>
+                    <div class="flex gap-2">
+                        <button type="button" data-motor-page="${Math.max(1, res.meta.current_page - 1)}" ${res.meta.current_page <= 1 ? 'disabled' : ''} class="btn-secondary min-h-9 px-3 py-1.5 text-xs">Sebelumnya</button>
+                        <button type="button" data-motor-page="${Math.min(res.meta.last_page, res.meta.current_page + 1)}" ${res.meta.current_page >= res.meta.last_page ? 'disabled' : ''} class="btn-secondary min-h-9 px-3 py-1.5 text-xs">Berikutnya</button>
+                    </div>
+                </div>
+            ` : ''}
         `;
 
         attachImageFallbacks(tableContainer);
+
+        tableContainer.querySelectorAll('[data-motor-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                loadMotors(Number(btn.getAttribute('data-motor-page')));
+            });
+        });
 
         tableContainer.querySelectorAll('[data-toggle-status]').forEach((btn) => {
             btn.addEventListener('click', async () => {

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Motor;
+use App\Models\SalesTransaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -175,5 +176,63 @@ class AdminMotorApiTest extends TestCase
         $this->assertDatabaseMissing('motors', [
             'id' => $motor->id,
         ]);
+    }
+
+    public function test_deleting_sold_motor_with_transaction_returns_409_and_preserves_files(): void
+    {
+        $fotoUtama = UploadedFile::fake()->image('sold-motor.jpg')->store('motors', 'public');
+
+        $motor = Motor::create([
+            'nama_motor' => 'Honda CBR 150R',
+            'merk' => 'Honda',
+            'tipe_motor' => 'Sport',
+            'tahun' => 2022,
+            'harga_beli' => 25000000,
+            'harga_jual' => 29000000,
+            'kondisi' => 'Mulus',
+            'jarak_tempuh' => 7000,
+            'surat_surat' => 'Lengkap',
+            'pajak' => 'Hidup',
+            'status' => 'terjual',
+            'foto_utama' => $fotoUtama,
+        ]);
+
+        SalesTransaction::create([
+            'kode_transaksi' => 'TRX-20261207-LOCK',
+            'motor_id' => $motor->id,
+            'nama_pembeli' => 'Budi',
+            'no_telepon_pembeli' => '081200001111',
+            'tanggal_transaksi' => '2026-12-07',
+            'harga_beli' => 25000000,
+            'harga_jual' => 29000000,
+            'keuntungan' => 4000000,
+            'metode_pembayaran' => 'Cash',
+        ]);
+
+        $response = $this->withHeaders($this->authHeaders())
+            ->deleteJson('/api/admin/motor/'.$motor->id);
+
+        $response->assertStatus(409)
+            ->assertJsonPath('success', false);
+
+        $this->assertDatabaseHas('motors', ['id' => $motor->id]);
+        Storage::disk('public')->assertExists($fotoUtama);
+    }
+
+    public function test_non_admin_role_is_forbidden_from_admin_endpoints(): void
+    {
+        $staff = User::create([
+            'name' => 'Staff Gudang',
+            'username' => 'staff',
+            'email' => 'staff@andaramotor.com',
+            'password' => bcrypt('Secret123'),
+            'role' => 'staff',
+        ]);
+
+        $staffToken = $staff->createToken('staff-token')->plainTextToken;
+
+        $this->withHeader('Authorization', 'Bearer '.$staffToken)
+            ->getJson('/api/admin/motor')
+            ->assertStatus(403);
     }
 }

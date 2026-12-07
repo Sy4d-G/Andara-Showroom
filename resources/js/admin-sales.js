@@ -465,7 +465,7 @@ export async function initAdminTransactionShow(ensureAdminAuthenticated, loadKon
                 </div>
             </div>
 
-            <div class="mt-6 overflow-hidden rounded-lg border border-line">
+            <div class="mt-6 overflow-x-auto rounded-lg border border-line">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-line bg-surface text-xs font-semibold text-muted">
                         <tr>
@@ -548,7 +548,6 @@ export async function initAdminReportsIndex(ensureAdminAuthenticated, loadKontak
     const feedback = document.getElementById('report-feedback');
     const printBtn = document.getElementById('btn-report-print');
     const exportExcelBtn = document.getElementById('btn-export-excel');
-    const exportCsvBtn = document.getElementById('btn-export-csv');
     const printPeriodEl = document.getElementById('report-print-period');
     const printDateEl = document.getElementById('report-print-date');
 
@@ -787,9 +786,9 @@ export async function initAdminReportsIndex(ensureAdminAuthenticated, loadKontak
                                 <tfoot class="border-t-2 border-line bg-surface font-bold">
                                     <tr>
                                         <th scope="row" colspan="4" class="px-4 py-3 text-right text-sm text-ink">TOTAL PERIODE INI</th>
-                                        <td class="px-4 py-3 text-right tabular-nums text-ink">${escapeHtml(formatRupiah(sumBeli))}</td>
-                                        <td class="px-4 py-3 text-right tabular-nums text-ink">${escapeHtml(formatRupiah(sumJual))}</td>
-                                        <td class="px-4 py-3 text-right tabular-nums ${formatProfitClass(sumProfit)}">${escapeHtml(formatRupiah(sumProfit))}</td>
+                                        <td data-label="Total Modal" class="px-4 py-3 text-right tabular-nums text-ink">${escapeHtml(formatRupiah(sumBeli))}</td>
+                                        <td data-label="Total Omset" class="px-4 py-3 text-right tabular-nums text-ink">${escapeHtml(formatRupiah(sumJual))}</td>
+                                        <td data-label="Total Keuntungan" class="px-4 py-3 text-right tabular-nums ${formatProfitClass(sumProfit)}">${escapeHtml(formatRupiah(sumProfit))}</td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -853,7 +852,7 @@ export async function initAdminReportsIndex(ensureAdminAuthenticated, loadKontak
         window.print();
     });
 
-    async function handleExport(button, type) {
+    async function handleExportExcel(button) {
         if (!button) {
             return;
         }
@@ -864,10 +863,9 @@ export async function initAdminReportsIndex(ensureAdminAuthenticated, loadKontak
 
         try {
             const qs = buildFilterParams().toString();
-            const endpoint = `/admin/transaksi/export/${type}${qs ? `?${qs}` : ''}`;
-            const ext = type === 'excel' ? 'xlsx' : 'csv';
-            await downloadAuthenticatedFile(endpoint, `laporan_keuangan_andara.${ext}`);
-            showFeedback(`Berkas laporan (${ext.toUpperCase()}) berhasil diunduh.`);
+            const endpoint = `/admin/transaksi/export/excel${qs ? `?${qs}` : ''}`;
+            await downloadAuthenticatedFile(endpoint, 'laporan_keuangan_andara.xlsx');
+            showFeedback('Berkas laporan (XLSX) berhasil diunduh.');
         } catch (err) {
             showFeedback(err.message || 'Gagal mengunduh berkas laporan.', true);
         } finally {
@@ -876,8 +874,7 @@ export async function initAdminReportsIndex(ensureAdminAuthenticated, loadKontak
         }
     }
 
-    exportExcelBtn?.addEventListener('click', () => handleExport(exportExcelBtn, 'excel'));
-    exportCsvBtn?.addEventListener('click', () => handleExport(exportCsvBtn, 'csv'));
+    exportExcelBtn?.addEventListener('click', () => handleExportExcel(exportExcelBtn));
 
     await loadReport();
 }

@@ -160,4 +160,23 @@ class AuthApiTest extends TestCase
             'password' => 'wrongpassword',
         ])->assertStatus(429);
     }
+
+    public function test_updating_password_revokes_other_active_tokens(): void
+    {
+        $otherToken = $this->admin->createToken('stolen-session')->plainTextToken;
+        $currentToken = $this->admin->createToken('active-session')->plainTextToken;
+
+        $this->withHeader('Authorization', 'Bearer '.$currentToken)
+            ->putJson('/api/me/password', [
+                'current_password' => 'admin123',
+                'password' => 'RahasiaBaru123',
+                'password_confirmation' => 'RahasiaBaru123',
+            ])
+            ->assertStatus(200);
+
+        $remainingTokens = $this->admin->fresh()->tokens;
+        $this->assertCount(1, $remainingTokens);
+        $this->assertSame('active-session', $remainingTokens->first()->name);
+        $this->assertNotSame(explode('|', $otherToken)[0], (string) $remainingTokens->first()->id);
+    }
 }

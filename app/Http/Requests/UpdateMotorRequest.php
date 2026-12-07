@@ -37,7 +37,7 @@ class UpdateMotorRequest extends FormRequest
             'status' => ['sometimes', 'required', 'string', 'in:tersedia,terjual,booking'],
             'deskripsi' => ['nullable', 'string'],
             'foto_utama' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'photos' => ['nullable', 'array'],
+            'photos' => ['nullable', 'array', 'max:8'],
             'photos.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ];
     }

@@ -26,11 +26,11 @@
                 <div class="lg:col-span-5">
                     <div class="overflow-hidden rounded-xl border border-line bg-white">
                         <img
-                            src="{{ asset('images/motorcycles/Andara Scooter Dealership at Dusk.png') }}"
-                            alt="Showroom Andara Motor"
-                            width="960"
-                            height="640"
-                            class="aspect-[4/3] w-full object-cover"
+                            src="{{ asset('images/motorcycles/showroom-andara-motor-hero.jpg') }}"
+                            alt="Tampak depan Showroom Andara Motor beserta deretan unit motor bekas"
+                            width="1024"
+                            height="575"
+                            class="aspect-[16/9] w-full object-cover object-center"
                         >
                     </div>
                 </div>

@@ -9,39 +9,53 @@ use App\Models\Motor;
 use App\Models\SalesTransaction;
 use App\Services\ExcelExportService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SalesTransactionController extends Controller
 {
     /**
-     * Display a listing of sales transactions.
+     * Validate filter query parameters and apply shared filters.
+     *
+     * @return array<string, mixed>
      */
-    public function index(Request $request): JsonResponse
+    private function validateFilterParams(Request $request): array
     {
-        $query = SalesTransaction::with('motor');
+        return $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date'],
+            'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'metode_pembayaran' => ['nullable', 'string', 'max:50'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+    }
 
-        // Date range filter
-        if ($request->filled('tanggal_mulai')) {
-            $query->whereDate('tanggal_transaksi', '>=', $request->input('tanggal_mulai'));
+    /**
+     * Apply shared sales transaction filters to a query builder.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyTransactionFilters(Builder $query, array $filters): void
+    {
+        if (! empty($filters['tanggal_mulai'])) {
+            $query->whereDate('tanggal_transaksi', '>=', $filters['tanggal_mulai']);
         }
-        if ($request->filled('tanggal_selesai')) {
-            $query->whereDate('tanggal_transaksi', '<=', $request->input('tanggal_selesai'));
+        if (! empty($filters['tanggal_selesai'])) {
+            $query->whereDate('tanggal_transaksi', '<=', $filters['tanggal_selesai']);
         }
-        if ($request->filled('tahun')) {
-            $query->whereYear('tanggal_transaksi', (int) $request->input('tahun'));
+        if (! empty($filters['tahun'])) {
+            $query->whereYear('tanggal_transaksi', (int) $filters['tahun']);
         }
-
-        // Payment method filter
-        if ($request->filled('metode_pembayaran')) {
-            $query->where('metode_pembayaran', $request->input('metode_pembayaran'));
+        if (! empty($filters['metode_pembayaran'])) {
+            $query->where('metode_pembayaran', $filters['metode_pembayaran']);
         }
-
-        // Search filter
-        if ($request->filled('search')) {
-            $search = $request->input('search');
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('kode_transaksi', 'like', "%{$search}%")
                     ->orWhere('nama_pembeli', 'like', "%{$search}%")
@@ -52,8 +66,18 @@ class SalesTransactionController extends Controller
                     });
             });
         }
+    }
 
-        $perPage = min((int) $request->input('per_page', 15), 100);
+    /**
+     * Display a listing of sales transactions.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $filters = $this->validateFilterParams($request);
+        $query = SalesTransaction::with('motor');
+        $this->applyTransactionFilters($query, $filters);
+
+        $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
         $transactions = $query->orderBy('tanggal_transaksi', 'desc')
             ->orderBy('id', 'desc')
             ->paginate($perPage);
@@ -78,6 +102,12 @@ class SalesTransactionController extends Controller
         $transaction = DB::transaction(function () use ($request) {
             $motor = Motor::lockForUpdate()->findOrFail($request->validated('motor_id'));
 
+            if ($motor->status === 'terjual' || $motor->salesTransaction()->exists()) {
+                throw ValidationException::withMessages([
+                    'motor_id' => ['Motor yang dipilih tidak ditemukan atau sudah berstatus terjual.'],
+                ]);
+            }
+
             $hargaBeli = $request->input('harga_beli') !== null
                 ? (int) $request->input('harga_beli')
                 : (int) $motor->harga_beli;
@@ -85,9 +115,9 @@ class SalesTransactionController extends Controller
             $hargaJual = (int) $request->validated('harga_jual');
             $keuntungan = $hargaJual - $hargaBeli;
 
-            // Generate unique transaction code: TRX-YYYYMMDD-RANDOM4
+            // Generate unique transaction code: TRX-YYYYMMDD-RANDOM6
             $datePrefix = Carbon::parse($request->validated('tanggal_transaksi'))->format('Ymd');
-            $randomSuffix = strtoupper(bin2hex(random_bytes(2)));
+            $randomSuffix = strtoupper(bin2hex(random_bytes(3)));
             $kodeTransaksi = 'TRX-'.$datePrefix.'-'.$randomSuffix;
 
             $transaction = SalesTransaction::create([
@@ -136,20 +166,9 @@ class SalesTransactionController extends Controller
      */
     public function rekap(Request $request): JsonResponse
     {
+        $filters = $this->validateFilterParams($request);
         $query = SalesTransaction::query();
-
-        if ($request->filled('tanggal_mulai')) {
-            $query->whereDate('tanggal_transaksi', '>=', $request->input('tanggal_mulai'));
-        }
-        if ($request->filled('tanggal_selesai')) {
-            $query->whereDate('tanggal_transaksi', '<=', $request->input('tanggal_selesai'));
-        }
-        if ($request->filled('tahun')) {
-            $query->whereYear('tanggal_transaksi', (int) $request->input('tahun'));
-        }
-        if ($request->filled('metode_pembayaran')) {
-            $query->where('metode_pembayaran', $request->input('metode_pembayaran'));
-        }
+        $this->applyTransactionFilters($query, $filters);
 
         $totalUnit = (int) (clone $query)->count();
         $totalOmset = (int) (clone $query)->sum('harga_jual');
@@ -159,18 +178,8 @@ class SalesTransactionController extends Controller
 
         // Monthly breakdown (compatible with both MySQL and SQLite)
         $monthlyQuery = SalesTransaction::query();
-        if ($request->filled('tanggal_mulai')) {
-            $monthlyQuery->whereDate('tanggal_transaksi', '>=', $request->input('tanggal_mulai'));
-        }
-        if ($request->filled('tanggal_selesai')) {
-            $monthlyQuery->whereDate('tanggal_transaksi', '<=', $request->input('tanggal_selesai'));
-        }
-        if ($request->filled('metode_pembayaran')) {
-            $monthlyQuery->where('metode_pembayaran', $request->input('metode_pembayaran'));
-        }
-        if ($request->filled('tahun')) {
-            $monthlyQuery->whereYear('tanggal_transaksi', (int) $request->input('tahun'));
-        } elseif (! $request->filled('tanggal_mulai') && ! $request->filled('tanggal_selesai')) {
+        $this->applyTransactionFilters($monthlyQuery, $filters);
+        if (empty($filters['tahun']) && empty($filters['tanggal_mulai']) && empty($filters['tanggal_selesai'])) {
             $monthlyQuery->whereYear('tanggal_transaksi', (int) date('Y'));
         }
 
@@ -222,44 +231,10 @@ class SalesTransactionController extends Controller
      */
     public function exportExcel(Request $request, ExcelExportService $exportService): StreamedResponse
     {
+        $filters = $this->validateFilterParams($request);
         $query = SalesTransaction::query();
-
-        if ($request->filled('tanggal_mulai')) {
-            $query->whereDate('tanggal_transaksi', '>=', $request->input('tanggal_mulai'));
-        }
-        if ($request->filled('tanggal_selesai')) {
-            $query->whereDate('tanggal_transaksi', '<=', $request->input('tanggal_selesai'));
-        }
-        if ($request->filled('tahun')) {
-            $query->whereYear('tanggal_transaksi', (int) $request->input('tahun'));
-        }
-        if ($request->filled('metode_pembayaran')) {
-            $query->where('metode_pembayaran', $request->input('metode_pembayaran'));
-        }
+        $this->applyTransactionFilters($query, $filters);
 
         return $exportService->exportExcel($query);
-    }
-
-    /**
-     * Export sales transaction report to CSV (.csv).
-     */
-    public function exportCsv(Request $request, ExcelExportService $exportService): StreamedResponse
-    {
-        $query = SalesTransaction::query();
-
-        if ($request->filled('tanggal_mulai')) {
-            $query->whereDate('tanggal_transaksi', '>=', $request->input('tanggal_mulai'));
-        }
-        if ($request->filled('tanggal_selesai')) {
-            $query->whereDate('tanggal_transaksi', '<=', $request->input('tanggal_selesai'));
-        }
-        if ($request->filled('tahun')) {
-            $query->whereYear('tanggal_transaksi', (int) $request->input('tahun'));
-        }
-        if ($request->filled('metode_pembayaran')) {
-            $query->where('metode_pembayaran', $request->input('metode_pembayaran'));
-        }
-
-        return $exportService->exportCsv($query);
     }
 }

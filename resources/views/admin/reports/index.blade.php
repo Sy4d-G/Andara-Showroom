@@ -48,14 +48,11 @@
                 <button id="btn-export-excel" type="button" class="btn-wa px-3.5 text-xs">
                     Unduh Excel (.xlsx)
                 </button>
-                <button id="btn-export-csv" type="button" class="btn-secondary px-3.5 text-xs">
-                    Unduh CSV (.csv)
-                </button>
             </div>
         </div>
 
-        <form id="admin-report-filter" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div>
+        <form id="admin-report-filter" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-12">
+            <div class="xl:col-span-2">
                 <label for="report-start" class="block text-xs font-semibold text-muted">Tanggal Mulai</label>
                 <input
                     id="report-start"
@@ -65,7 +62,7 @@
                 >
             </div>
 
-            <div>
+            <div class="xl:col-span-2">
                 <label for="report-end" class="block text-xs font-semibold text-muted">Tanggal Selesai</label>
                 <input
                     id="report-end"
@@ -75,7 +72,7 @@
                 >
             </div>
 
-            <div>
+            <div class="xl:col-span-2">
                 <label for="report-year" class="block text-xs font-semibold text-muted">Tahun Rekap</label>
                 <select id="report-year" name="tahun" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-ink tabular-nums">
                     <option value="">Semua Tahun</option>
@@ -85,7 +82,7 @@
                 </select>
             </div>
 
-            <div>
+            <div class="xl:col-span-2">
                 <label for="report-method" class="block text-xs font-semibold text-muted">Metode Pembayaran</label>
                 <select id="report-method" name="metode_pembayaran" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-ink">
                     <option value="">Semua Metode</option>
@@ -95,9 +92,9 @@
                 </select>
             </div>
 
-            <div class="flex items-end gap-2">
+            <div class="flex min-w-0 flex-wrap items-end gap-2 sm:col-span-2 xl:col-span-4">
                 <button type="submit" class="btn-primary flex-1 text-sm">Tampilkan</button>
-                <button id="report-filter-reset" type="button" class="btn-secondary text-sm">Reset</button>
+                <button id="report-filter-reset" type="button" class="btn-secondary flex-1 sm:flex-initial text-sm">Reset</button>
             </div>
         </form>
     </section>

@@ -75,6 +75,7 @@
                             title="Peta Lokasi Andara Motor"
                             src="https://maps.google.com/maps?q=Desa+Pancawati,+Kecamatan+Klari,+Kabupaten+Karawang,+Jawa+Barat+41371&t=&z=15&ie=UTF8&iwloc=&output=embed"
                             loading="lazy"
+                            sandbox="allow-scripts allow-same-origin"
                             referrerpolicy="no-referrer-when-downgrade"
                             class="h-full w-full border-0"
                             allowfullscreen
