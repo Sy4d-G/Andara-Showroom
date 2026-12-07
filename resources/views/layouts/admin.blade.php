@@ -9,18 +9,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body data-page="@yield('page_id', 'admin-dashboard')" class="min-h-screen bg-surface text-ink antialiased">
+<body data-page="@yield('page_id', 'admin-dashboard')" class="min-h-screen bg-surface text-ink antialiased lg:h-dvh lg:overflow-hidden print:h-auto print:overflow-visible">
     <a href="#admin-main" class="skip-link">Lewati ke konten utama</a>
 
-    <div class="flex min-h-screen flex-col lg:flex-row">
-        <aside class="hidden w-64 shrink-0 flex-col bg-ink text-white lg:flex print:hidden">
-            <div class="flex h-16 items-center border-b border-white/10 px-5">
+    <div class="flex min-h-screen flex-col lg:h-full lg:flex-row lg:overflow-hidden print:block print:h-auto print:overflow-visible">
+        <aside class="hidden w-64 shrink-0 flex-col bg-ink text-white lg:flex lg:h-full lg:overflow-hidden print:hidden">
+            <div class="flex h-16 shrink-0 items-center border-b border-white/10 px-5">
                 <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center">
                     <x-brand-mark theme="dark" />
                 </a>
             </div>
 
-            <nav aria-label="Navigasi Panel Admin" class="flex-1 space-y-6 px-3 py-5">
+            <nav aria-label="Navigasi Panel Admin" class="admin-sidebar-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
                 <div>
                     <p class="px-3 text-xs font-semibold text-slate-400">Ringkasan</p>
                     <ul class="mt-2 space-y-1">
@@ -152,7 +152,7 @@
                 </div>
             </nav>
 
-            <div class="border-t border-white/10 p-4">
+            <div class="shrink-0 border-t border-white/10 bg-ink p-4">
                 <div class="mb-3">
                     <p data-admin-name class="truncate text-sm font-semibold text-white">Memeriksa sesi...</p>
                     <p data-admin-email class="truncate text-xs text-slate-400"></p>
@@ -167,8 +167,8 @@
             </div>
         </aside>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-30 border-b border-line bg-white print:hidden">
+        <div class="flex min-w-0 flex-1 flex-col lg:h-full lg:min-h-0 lg:overflow-hidden print:block print:h-auto print:overflow-visible">
+            <header class="sticky top-0 z-30 shrink-0 border-b border-line bg-white lg:static print:hidden">
                 <div class="flex min-h-16 flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
                     <div class="flex min-w-0 items-center gap-3">
                         <button
@@ -215,7 +215,7 @@
                 </nav>
             </header>
 
-            <main id="admin-main" class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main id="admin-main" class="min-h-0 flex-1 px-4 py-6 sm:px-6 lg:overflow-y-auto lg:overscroll-contain lg:px-8 print:overflow-visible">
                 <div class="mx-auto max-w-6xl">
                     @yield('content')
                 </div>
