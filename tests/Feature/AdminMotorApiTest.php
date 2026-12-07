@@ -111,8 +111,11 @@ class AdminMotorApiTest extends TestCase
 
         $motor = Motor::where('nama_motor', 'Yamaha Fazzio Hybrid')->first();
         $this->assertNotNull($motor->foto_utama);
+        $this->assertStringEndsWith('.webp', $motor->foto_utama);
         Storage::disk('public')->assertExists($motor->foto_utama);
         $this->assertCount(1, $motor->photos);
+        $this->assertStringEndsWith('.webp', $motor->photos->first()->foto_path);
+        Storage::disk('public')->assertExists($motor->photos->first()->foto_path);
     }
 
     public function test_admin_can_update_motor(): void
@@ -234,5 +237,89 @@ class AdminMotorApiTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$staffToken)
             ->getJson('/api/admin/motor')
             ->assertStatus(403);
+    }
+
+    public function test_uploaded_jpeg_and_png_photos_are_compressed_and_resized_to_webp(): void
+    {
+        $fotoUtama = UploadedFile::fake()->image('hero.jpg', 2000, 1500);
+        $fotoGaleri = UploadedFile::fake()->image('detail.png', 1800, 1200);
+
+        $response = $this->withHeaders($this->authHeaders())
+            ->post('/api/admin/motor', [
+                'nama_motor' => 'Honda CBR 250RR',
+                'merk' => 'Honda',
+                'tipe_motor' => 'Sport',
+                'tahun' => 2023,
+                'harga_beli' => 48000000,
+                'harga_jual' => 54000000,
+                'kondisi' => 'Mulus 99%',
+                'jarak_tempuh' => 4500,
+                'surat_surat' => 'Lengkap',
+                'pajak' => 'Hidup',
+                'status' => 'tersedia',
+                'foto_utama' => $fotoUtama,
+                'photos' => [$fotoGaleri],
+            ]);
+
+        $response->assertStatus(201);
+
+        $motor = Motor::where('nama_motor', 'Honda CBR 250RR')->firstOrFail();
+        $this->assertStringEndsWith('.webp', $motor->foto_utama);
+        Storage::disk('public')->assertExists($motor->foto_utama);
+
+        $mainInfo = getimagesizefromstring(Storage::disk('public')->get($motor->foto_utama));
+        $this->assertSame(IMAGETYPE_WEBP, $mainInfo[2]);
+        $this->assertSame(1600, $mainInfo[0]);
+        $this->assertSame(1200, $mainInfo[1]);
+
+        $galleryPath = $motor->photos->firstOrFail()->foto_path;
+        $this->assertStringEndsWith('.webp', $galleryPath);
+        Storage::disk('public')->assertExists($galleryPath);
+
+        $galleryInfo = getimagesizefromstring(Storage::disk('public')->get($galleryPath));
+        $this->assertSame(IMAGETYPE_WEBP, $galleryInfo[2]);
+        $this->assertSame(1600, $galleryInfo[0]);
+        $this->assertSame(1067, $galleryInfo[1]);
+    }
+
+    public function test_updating_motor_foto_utama_converts_new_photo_to_webp_and_deletes_old_file(): void
+    {
+        $oldPath = UploadedFile::fake()->image('old-foto.jpg', 800, 600)->store('motors', 'public');
+
+        $motor = Motor::create([
+            'nama_motor' => 'Yamaha R15 V4',
+            'merk' => 'Yamaha',
+            'tipe_motor' => 'Sport',
+            'tahun' => 2023,
+            'harga_beli' => 30000000,
+            'harga_jual' => 34500000,
+            'kondisi' => 'Istimewa',
+            'jarak_tempuh' => 6000,
+            'surat_surat' => 'Lengkap',
+            'pajak' => 'Hidup',
+            'status' => 'tersedia',
+            'foto_utama' => $oldPath,
+        ]);
+
+        Storage::disk('public')->assertExists($oldPath);
+
+        $newPng = UploadedFile::fake()->image('new-foto.png', 1000, 800);
+
+        $response = $this->withHeaders($this->authHeaders())
+            ->post('/api/admin/motor/'.$motor->id, [
+                'foto_utama' => $newPng,
+            ]);
+
+        $response->assertStatus(200);
+
+        $motor->refresh();
+        Storage::disk('public')->assertMissing($oldPath);
+        $this->assertStringEndsWith('.webp', $motor->foto_utama);
+        Storage::disk('public')->assertExists($motor->foto_utama);
+
+        $updatedInfo = getimagesizefromstring(Storage::disk('public')->get($motor->foto_utama));
+        $this->assertSame(IMAGETYPE_WEBP, $updatedInfo[2]);
+        $this->assertSame(1000, $updatedInfo[0]);
+        $this->assertSame(800, $updatedInfo[1]);
     }
 }

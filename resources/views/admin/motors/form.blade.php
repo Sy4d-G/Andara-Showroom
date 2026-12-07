@@ -237,7 +237,7 @@
 
         <fieldset class="rounded-lg border border-line bg-white p-5 sm:p-6">
             <legend class="px-1 text-base font-bold text-ink">4. Foto Unit</legend>
-            <p class="mt-1 text-xs text-muted">Format JPG, PNG, atau WebP, maksimal 2 MB per foto.</p>
+            <p class="mt-1 text-xs text-muted">Format JPG, PNG, atau WebP (maks. 2 MB per foto) &mdash; otomatis dikompresi ke format WebP agar ringan.</p>
 
             <div class="mt-4 grid gap-5 sm:grid-cols-2">
                 <div>

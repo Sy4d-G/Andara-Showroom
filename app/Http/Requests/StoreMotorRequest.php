@@ -36,9 +36,9 @@ class StoreMotorRequest extends FormRequest
             'garansi' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'string', 'in:tersedia,terjual,booking'],
             'deskripsi' => ['nullable', 'string'],
-            'foto_utama' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'foto_utama' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'dimensions:max_width=6000,max_height=6000', 'max:2048'],
             'photos' => ['nullable', 'array', 'max:8'],
-            'photos.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'photos.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'dimensions:max_width=6000,max_height=6000', 'max:2048'],
         ];
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateMotorRequest;
 use App\Http\Resources\AdminMotorResource;
 use App\Models\Motor;
 use App\Models\MotorPhoto;
+use App\Services\MotorImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminMotorController extends Controller
 {
+    public function __construct(private readonly MotorImageService $imageService) {}
+
     /**
      * List all motors for admin management.
      */
@@ -84,14 +87,14 @@ class AdminMotorController extends Controller
 
         $motor = DB::transaction(function () use ($request, $data) {
             if ($request->hasFile('foto_utama')) {
-                $data['foto_utama'] = $request->file('foto_utama')->store('motors', 'public');
+                $data['foto_utama'] = $this->imageService->storeAsWebp($request->file('foto_utama'), 'motors');
             }
 
             $motor = Motor::create($data);
 
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $index => $photoFile) {
-                    $photoPath = $photoFile->store('motors/photos', 'public');
+                    $photoPath = $this->imageService->storeAsWebp($photoFile, 'motors/photos');
                     MotorPhoto::create([
                         'motor_id' => $motor->id,
                         'foto_path' => $photoPath,
@@ -143,14 +146,14 @@ class AdminMotorController extends Controller
         $updatedMotor = DB::transaction(function () use ($request, $motor, $data, &$oldFotoUtama) {
             if ($request->hasFile('foto_utama')) {
                 $oldFotoUtama = $motor->foto_utama;
-                $data['foto_utama'] = $request->file('foto_utama')->store('motors', 'public');
+                $data['foto_utama'] = $this->imageService->storeAsWebp($request->file('foto_utama'), 'motors');
             }
 
             $motor->update($data);
 
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $photoFile) {
-                    $photoPath = $photoFile->store('motors/photos', 'public');
+                    $photoPath = $this->imageService->storeAsWebp($photoFile, 'motors/photos');
                     MotorPhoto::create([
                         'motor_id' => $motor->id,
                         'foto_path' => $photoPath,
