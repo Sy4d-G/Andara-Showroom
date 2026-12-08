@@ -3,21 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Masuk Panel Admin | Andara Motor</title>
+    <title>Masuk Panel Staf | {{ $showroom->nama_showroom ?? 'Andara Motor' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body data-page="auth-login" class="min-h-screen bg-surface text-ink antialiased">
+<body class="min-h-screen bg-surface text-ink antialiased">
     <a href="#login-main" class="skip-link">Lewati ke form login</a>
 
     <div class="grid min-h-screen lg:grid-cols-12">
-        {{-- Left Showroom Photo Panel --}}
         <div class="relative hidden overflow-hidden bg-ink text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-end">
             <img
                 src="{{ asset('images/motorcycles/Foto-untuk-Tampilan-Login.jpeg') }}"
-                alt="Showroom Andara Motor Karawang"
+                alt="Showroom {{ $showroom->nama_showroom ?? 'Andara Motor' }}"
                 width="900"
                 height="1600"
                 fetchpriority="high"
@@ -33,7 +32,7 @@
                 <a href="{{ route('home') }}" class="inline-flex">
                     <img
                         src="{{ asset('images/logo/Andara Motor Logo (Merah).png') }}"
-                        alt="Andara Motor"
+                        alt="{{ $showroom->nama_showroom ?? 'Andara Motor' }}"
                         width="2172"
                         height="724"
                         decoding="async"
@@ -42,23 +41,22 @@
                 </a>
 
                 <h2 class="max-w-md text-3xl font-extrabold leading-tight tracking-tight text-white">
-                    Kelola stok motor dan data showroom dalam satu tempat.
+                    Kelola pengguna, stok motor, transaksi kasir, dan laporan keuangan sesuai peran.
                 </h2>
 
-                <p data-store-address class="max-w-md text-xs leading-relaxed text-slate-200">
-                    Andara Motor, RT 01/RW 04, Desa Pancawati, Kecamatan Klari, Kabupaten Karawang, Jawa Barat 41371 (seberang pintu masuk Puri Kosambi)
+                <p class="max-w-md text-xs leading-relaxed text-slate-200">
+                    {{ $showroom->alamat ?? \App\Models\ShowroomSetting::DEFAULT_ADDRESS }}
                 </p>
             </div>
         </div>
 
-        {{-- Right Login Form Column --}}
         <main id="login-main" class="flex flex-col justify-center px-4 py-12 sm:px-8 lg:col-span-7">
             <div class="mx-auto w-full max-w-md">
                 <div class="mb-8 lg:hidden">
                     <a href="{{ route('home') }}" class="inline-flex">
                         <img
                             src="{{ asset('images/logo/Andara Motor Logo (Merah).png') }}"
-                            alt="Andara Motor"
+                            alt="{{ $showroom->nama_showroom ?? 'Andara Motor' }}"
                             width="2172"
                             height="724"
                             decoding="async"
@@ -68,14 +66,18 @@
                 </div>
 
                 <div class="rounded-xl border border-line bg-white p-6 sm:p-8">
-                    <h1 class="text-2xl font-extrabold tracking-tight text-ink">Masuk Panel Admin</h1>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-ink">Masuk Panel Showroom</h1>
                     <p class="mt-1.5 text-sm text-muted">
-                        Gunakan email atau username akun Admin <span data-store-name>Andara Motor</span>.
+                        Gunakan akun <strong>Admin</strong>, <strong>Kasir</strong>, atau <strong>Owner</strong> {{ $showroom->nama_showroom ?? 'Andara Motor' }}.
                     </p>
 
-                    <div id="login-error-box" role="alert" hidden class="mt-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"></div>
+                    <div class="mt-4">
+                        <x-flash-alert />
+                    </div>
 
-                    <form id="login-form" class="mt-6 space-y-5" novalidate>
+                    <form method="POST" action="{{ route('login.store') }}" class="mt-4 space-y-5">
+                        @csrf
+
                         <div>
                             <label for="login" class="block text-sm font-semibold text-ink">
                                 Email atau Username <span class="text-brand" aria-hidden="true">*</span>
@@ -84,6 +86,7 @@
                                 id="login"
                                 name="login"
                                 type="text"
+                                value="{{ old('login') }}"
                                 required
                                 autofocus
                                 autocomplete="username"
@@ -121,8 +124,8 @@
                             >
                         </div>
 
-                        <button id="login-submit-btn" type="submit" class="btn-primary w-full">
-                            Masuk ke Panel Admin
+                        <button type="submit" class="btn-primary w-full">
+                            Masuk ke Dashboard
                         </button>
                     </form>
                 </div>

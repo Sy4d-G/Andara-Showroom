@@ -108,24 +108,29 @@
     <section aria-labelledby="unit-pilihan-heading" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
             <h2 id="unit-pilihan-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                Unit Pilihan <span data-store-name class="text-brand">Andara Motor</span>
+                Unit Pilihan <span class="text-brand">{{ $showroom->nama_showroom ?? 'Andara Motor' }}</span>
             </h2>
             <a href="{{ route('catalog.index') }}" class="text-sm font-bold text-brand hover:underline">
                 Lihat Semua Motor
             </a>
         </div>
 
-        <div id="home-motors-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="col-span-full py-12 text-center text-sm font-medium text-muted" role="status">
-                Memuat unit motor pilihan...
-            </div>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @forelse ($motors as $motor)
+                <x-motor-card :motor="$motor" :showroom="$showroom" />
+            @empty
+                <div class="col-span-full rounded-xl border border-line bg-surface px-6 py-12 text-center">
+                    <p class="text-lg font-bold text-ink">Belum ada unit tersedia saat ini</p>
+                    <p class="mt-1 text-sm text-muted">Hubungi WhatsApp showroom kami untuk menanyakan unit yang baru masuk hari ini.</p>
+                </div>
+            @endforelse
         </div>
     </section>
 
     {{-- 3. Why Choose Andara Motor (clean horizontal strip matching reference) --}}
     <section aria-labelledby="kenapa-andara-heading" class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         <h2 id="kenapa-andara-heading" class="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-            Kenapa harus <span data-store-name class="text-brand">Andara Motor</span>?
+            Kenapa harus <span class="text-brand">{{ $showroom->nama_showroom ?? 'Andara Motor' }}</span>?
         </h2>
 
         <div class="mt-5 grid grid-cols-1 divide-y divide-line rounded-lg border border-line bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x lg:divide-line">

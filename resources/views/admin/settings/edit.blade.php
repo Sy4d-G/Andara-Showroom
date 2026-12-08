@@ -1,6 +1,5 @@
-@extends('layouts.admin')
+@extends('layouts.panel')
 
-@section('page_id', 'admin-settings-index')
 @section('title', 'Pengaturan Toko')
 @section('page_title', 'Pengaturan Showroom')
 
@@ -11,9 +10,10 @@
 @endsection
 
 @section('content')
-    <div id="settings-feedback" role="status" hidden class="mb-6"></div>
+    <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-8">
+        @csrf
+        @method('PUT')
 
-    <form id="admin-settings-form" class="space-y-8">
         <fieldset class="rounded-lg border border-line bg-white p-5 sm:p-6">
             <legend class="px-1 text-base font-bold text-ink">1. Identitas &amp; Operasional Showroom</legend>
             <p class="mt-1 text-xs text-muted">Informasi ini tampil di header, footer, halaman Tentang Kami, halaman Kontak, dan kop nota penjualan.</p>
@@ -27,9 +27,9 @@
                         id="setting-nama"
                         name="nama_showroom"
                         type="text"
+                        value="{{ old('nama_showroom', $setting->nama_showroom) }}"
                         required
                         maxlength="255"
-                        placeholder="Andara Motor"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
                     >
                 </div>
@@ -40,8 +40,8 @@
                         id="setting-tagline"
                         name="tagline"
                         type="text"
+                        value="{{ old('tagline', $setting->tagline) }}"
                         maxlength="255"
-                        placeholder="Showroom Motor Bekas Berkualitas & Transparan"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
                     >
                 </div>
@@ -52,9 +52,8 @@
                         id="setting-alamat"
                         name="alamat"
                         rows="2"
-                        placeholder="Andara Motor, RT 01/RW 04, Desa Pancawati, Kecamatan Klari, Kabupaten Karawang, Jawa Barat 41371"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
-                    ></textarea>
+                    >{{ old('alamat', $setting->alamat) }}</textarea>
                 </div>
 
                 <div class="sm:col-span-2">
@@ -63,8 +62,8 @@
                         id="setting-jam"
                         name="jam_operasional"
                         type="text"
+                        value="{{ old('jam_operasional', $setting->jam_operasional) }}"
                         maxlength="150"
-                        placeholder="Buka Setiap Hari: 08:00-18:00 WIB, Kecuali Hari Libur Nasional"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
                     >
                 </div>
@@ -84,9 +83,9 @@
                         id="setting-wa"
                         name="no_whatsapp"
                         type="tel"
+                        value="{{ old('no_whatsapp', $setting->no_whatsapp) }}"
                         required
                         maxlength="50"
-                        placeholder="6282298213826"
                         class="mt-1.5 w-full max-w-md rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink tabular-nums focus:border-brand"
                     >
                     <p class="mt-1 text-xs text-muted">Gunakan awalan kode negara tanpa tanda + atau spasi (contoh: 6282298213826).</p>
@@ -98,9 +97,8 @@
                         id="setting-template"
                         name="template_pesan_wa"
                         rows="3"
-                        placeholder="Halo Showroom Andara Motor, saya tertarik dengan motor :nama (Tahun :tahun) dengan harga :harga. Apakah unit masih tersedia?"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
-                    ></textarea>
+                    >{{ old('template_pesan_wa', $setting->template_pesan_wa) }}</textarea>
                     <p class="mt-1 text-xs text-muted">
                         Variabel yang didukung: <code class="rounded bg-surface px-1 py-0.5 font-mono text-ink">:nama</code>,
                         <code class="rounded bg-surface px-1 py-0.5 font-mono text-ink">:tahun</code>, dan
@@ -117,7 +115,6 @@
 
         <fieldset class="rounded-lg border border-line bg-white p-5 sm:p-6">
             <legend class="px-1 text-base font-bold text-ink">3. Lokasi Google Maps &amp; Media Sosial</legend>
-            <p class="mt-1 text-xs text-muted">Ditampilkan pada halaman Kontak &amp; Lokasi untuk memudahkan pembeli menemukan showroom.</p>
 
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
@@ -126,11 +123,11 @@
                         id="setting-maps"
                         name="maps_embed_url"
                         type="url"
+                        value="{{ old('maps_embed_url', $setting->maps_embed_url) }}"
                         maxlength="1000"
                         placeholder="https://www.google.com/maps/embed?pb=..."
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-brand"
                     >
-                    <p class="mt-1 text-xs text-muted">Buka Google Maps &rarr; klik Bagikan &rarr; Sematkan peta &rarr; salin URL di dalam atribut src="...".</p>
                 </div>
 
                 <div>
@@ -139,8 +136,8 @@
                         id="setting-ig"
                         name="instagram_url"
                         type="url"
+                        value="{{ old('instagram_url', $setting->instagram_url) }}"
                         maxlength="255"
-                        placeholder="https://instagram.com/andaramotor"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-brand"
                     >
                 </div>
@@ -151,8 +148,8 @@
                         id="setting-fb"
                         name="facebook_url"
                         type="url"
+                        value="{{ old('facebook_url', $setting->facebook_url) }}"
                         maxlength="255"
-                        placeholder="https://facebook.com/andaramotor"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-brand"
                     >
                 </div>
@@ -163,8 +160,8 @@
                         id="setting-tiktok"
                         name="tiktok_url"
                         type="url"
+                        value="{{ old('tiktok_url', $setting->tiktok_url) }}"
                         maxlength="255"
-                        placeholder="https://tiktok.com/@andaramotor"
                         class="mt-1.5 w-full max-w-md rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-brand"
                     >
                 </div>
@@ -172,7 +169,7 @@
         </fieldset>
 
         <div class="flex flex-wrap items-center gap-3">
-            <button id="settings-submit-btn" type="submit" class="btn-primary">
+            <button type="submit" class="btn-primary text-sm">
                 Simpan Pengaturan Showroom
             </button>
         </div>

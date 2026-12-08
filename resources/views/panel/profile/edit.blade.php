@@ -1,18 +1,21 @@
-@extends('layouts.admin')
+@extends('layouts.panel')
 
-@section('page_id', 'admin-profile-index')
 @section('title', 'Profil Saya')
 @section('page_title', 'Profil & Keamanan Akun')
 
 @section('content')
     <div class="grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="profile-info-heading" class="rounded-lg border border-line bg-white p-5 sm:p-6">
-            <h2 id="profile-info-heading" class="text-base font-bold text-ink">Informasi Profil Owner</h2>
-            <p class="mt-1 text-xs text-muted">Perbarui nama tampilan, username, dan email yang digunakan untuk login panel.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="profile-info-heading" class="text-base font-bold text-ink">Informasi Profil Akun</h2>
+                <x-status-badge type="role" :value="$user->roleValue()" />
+            </div>
+            <p class="mt-1 text-xs text-muted">Perbarui nama tampilan, username, dan email yang digunakan untuk masuk ke panel.</p>
 
-            <div id="profile-feedback" role="status" hidden class="mt-4"></div>
+            <form method="POST" action="{{ route('profile.update') }}" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
 
-            <form id="admin-profile-form" class="mt-5 space-y-4">
                 <div>
                     <label for="profile-name" class="block text-sm font-semibold text-ink">
                         Nama Lengkap <span class="text-brand" aria-hidden="true">*</span>
@@ -21,6 +24,7 @@
                         id="profile-name"
                         name="name"
                         type="text"
+                        value="{{ old('name', $user->name) }}"
                         required
                         maxlength="100"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
@@ -33,6 +37,7 @@
                         id="profile-username"
                         name="username"
                         type="text"
+                        value="{{ old('username', $user->username) }}"
                         maxlength="50"
                         autocomplete="username"
                         class="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink focus:border-brand"
@@ -47,6 +52,7 @@
                         id="profile-email"
                         name="email"
                         type="email"
+                        value="{{ old('email', $user->email) }}"
                         required
                         maxlength="150"
                         autocomplete="email"
@@ -55,7 +61,7 @@
                 </div>
 
                 <div class="pt-2">
-                    <button id="profile-submit-btn" type="submit" class="btn-primary text-sm">
+                    <button type="submit" class="btn-primary text-sm">
                         Simpan Perubahan Profil
                     </button>
                 </div>
@@ -64,11 +70,12 @@
 
         <section aria-labelledby="password-update-heading" class="rounded-lg border border-line bg-white p-5 sm:p-6">
             <h2 id="password-update-heading" class="text-base font-bold text-ink">Ubah Password</h2>
-            <p class="mt-1 text-xs text-muted">Gunakan password yang kuat (minimal 8 karakter dengan huruf dan angka) untuk menjaga keamanan data transaksi showroom.</p>
+            <p class="mt-1 text-xs text-muted">Gunakan password minimal 8 karakter dengan kombinasi huruf dan angka.</p>
 
-            <div id="password-feedback" role="status" hidden class="mt-4"></div>
+            <form method="POST" action="{{ route('profile.password') }}" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
 
-            <form id="admin-password-form" class="mt-5 space-y-4">
                 <div>
                     <div class="flex items-center justify-between gap-2">
                         <label for="current-password" class="block text-sm font-semibold text-ink">
@@ -129,7 +136,7 @@
                 </div>
 
                 <div class="pt-2">
-                    <button id="password-submit-btn" type="submit" class="btn-dark text-sm">
+                    <button type="submit" class="btn-dark text-sm">
                         Perbarui Password
                     </button>
                 </div>

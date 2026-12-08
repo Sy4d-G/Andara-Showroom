@@ -11,10 +11,10 @@
                 <div class="lg:col-span-7">
                     <p class="text-xs font-bold uppercase tracking-wider text-brand">Tentang Showroom</p>
                     <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                        Jual Beli Motor Bekas Transparan di <span data-store-name>Andara Motor</span>
+                        Jual Beli Motor Bekas Transparan di {{ $showroom->nama_showroom ?? 'Andara Motor' }}
                     </h1>
-                    <p data-store-tagline class="mt-4 text-base leading-relaxed text-muted">
-                        Kami menghadirkan katalog motor bekas yang selalu diperbarui secara real-time. Setiap unit dilengkapi informasi surat-surat, masa berlaku pajak, jarak tempuh, dan kondisi mesin secara jujur sebelum Anda datang langsung ke showroom.
+                    <p class="mt-4 text-base leading-relaxed text-muted">
+                        {{ $showroom->tagline ?: 'Kami menghadirkan katalog motor bekas yang selalu diperbarui secara real-time. Setiap unit dilengkapi informasi surat-surat, masa berlaku pajak, jarak tempuh, dan kondisi mesin secara jujur sebelum Anda datang langsung ke showroom.' }}
                     </p>
 
                     <div class="mt-6 flex flex-wrap gap-3">
@@ -44,7 +44,7 @@
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-lg border border-line bg-white p-5">
                 <p class="text-xs font-semibold text-muted">Stok Aktif Saat Ini</p>
-                <p id="about-available-count" class="mt-2 text-3xl font-extrabold text-ink tabular-nums">...</p>
+                <p class="mt-2 text-3xl font-extrabold text-ink tabular-nums">{{ $availableCount }} Unit</p>
                 <p class="mt-1 text-xs text-emerald-700">Siap cek fisik &amp; test ride</p>
             </div>
             <div class="rounded-lg border border-line bg-white p-5">

@@ -5,14 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="@yield('meta_description', 'Showroom motor bekas Andara Motor dengan data surat, pajak, dan odometer transparan.')">
     <meta name="theme-color" content="#111318">
-    <title>@yield('title', 'Andara Motor | Showroom Motor Bekas')</title>
+    <title>@yield('title', ($showroom->nama_showroom ?? 'Andara Motor').' | Showroom Motor Bekas')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body data-page="@yield('page_id', 'public-home')" class="flex min-h-screen flex-col bg-white text-ink antialiased @yield('body_class')">
+<body class="flex min-h-screen flex-col bg-white text-ink antialiased @yield('body_class')">
     <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+    @php
+        $storeName = $showroom->nama_showroom ?? 'Andara Motor';
+        $storeAddress = $showroom->alamat ?? \App\Models\ShowroomSetting::DEFAULT_ADDRESS;
+        $storeHours = $showroom->jam_operasional ?? \App\Models\ShowroomSetting::DEFAULT_HOURS;
+        $waUrl = $showroom->generalWhatsappUrl();
+        $authUser = auth()->user();
+    @endphp
 
     <header class="sticky top-0 z-40 bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -58,9 +66,15 @@
             </search>
 
             <div class="flex items-center gap-2">
-                <a data-public-auth-link href="{{ route('web.login') }}" class="btn-secondary hidden text-sm md:inline-flex">
-                    Masuk Admin
-                </a>
+                @if ($authUser)
+                    <a href="{{ $authUser->dashboardRoute() }}" class="btn-secondary hidden text-sm md:inline-flex">
+                        Panel {{ $authUser->roleEnum()->label() }}
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="btn-secondary hidden text-sm md:inline-flex">
+                        Masuk Staf
+                    </a>
+                @endif
 
                 <button
                     type="button"
@@ -126,7 +140,15 @@
                 <a href="{{ route('catalog.index', ['tipe_motor' => 'Trail']) }}" class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Motor Trail</a>
                 <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Tentang Kami</a>
                 <a href="{{ route('contact') }}" @if (request()->routeIs('contact')) aria-current="page" @endif class="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Kontak</a>
-                <a data-public-auth-link href="{{ route('web.login') }}" class="mt-2 flex min-h-11 items-center justify-center rounded border border-white/20 px-3 text-sm font-semibold text-white hover:bg-white/10">Masuk Admin</a>
+                @if ($authUser)
+                    <a href="{{ $authUser->dashboardRoute() }}" class="mt-2 flex min-h-11 items-center justify-center rounded border border-white/20 px-3 text-sm font-semibold text-white hover:bg-white/10">
+                        Panel {{ $authUser->roleEnum()->label() }}
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="mt-2 flex min-h-11 items-center justify-center rounded border border-white/20 px-3 text-sm font-semibold text-white hover:bg-white/10">
+                        Masuk Staf
+                    </a>
+                @endif
             </nav>
         </div>
     </header>
@@ -154,7 +176,11 @@
                         <li><a href="{{ route('catalog.index', ['tipe_motor' => 'Sport']) }}" class="hover:text-white">Unit Sport</a></li>
                         <li><a href="{{ route('about') }}" class="hover:text-white">Tentang Kami</a></li>
                         <li><a href="{{ route('contact') }}" class="hover:text-white">Kontak &amp; Lokasi</a></li>
-                        <li><a data-public-auth-link href="{{ route('web.login') }}" class="hover:text-white">Masuk Panel Admin</a></li>
+                        @if ($authUser)
+                            <li><a href="{{ $authUser->dashboardRoute() }}" class="hover:text-white">Panel {{ $authUser->roleEnum()->label() }}</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}" class="hover:text-white">Masuk Panel Staf</a></li>
+                        @endif
                     </ul>
                 </div>
 
@@ -163,14 +189,14 @@
                     <dl class="mt-3 space-y-2 text-sm">
                         <div>
                             <dt class="sr-only">Alamat</dt>
-                            <dd data-store-address>Andara Motor, RT 01/RW 04, Desa Pancawati, Kecamatan Klari, Kabupaten Karawang, Jawa Barat 41371 (seberang pintu masuk Puri Kosambi)</dd>
+                            <dd>{{ $storeAddress }}</dd>
                         </div>
                         <div>
                             <dt class="sr-only">Jam Operasional</dt>
-                            <dd data-store-hours>Buka Setiap Hari: 08:00-18:00 WIB, Kecuali Hari Libur Nasional</dd>
+                            <dd>{{ $storeHours }}</dd>
                         </div>
                         <div class="pt-2">
-                            <a data-store-wa-link href="https://wa.me/6282298213826" target="_blank" rel="noopener noreferrer" class="btn-wa text-sm">
+                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="btn-wa text-sm">
                                 Chat WhatsApp Showroom
                             </a>
                         </div>
@@ -178,8 +204,8 @@
                 </div>
             </div>
 
-            <div class="mt-10 border-t border-white/10 pt-6 text-center text-xs text-slate-400">
-                <p>&copy; {{ date('Y') }} <span data-store-name>Andara Motor</span>. Hak cipta dilindungi.</p>
+            <div class="mt-10 border-t border-white/10 pt-6 text-xs text-slate-400">
+                <p>&copy; {{ date('Y') }} {{ $storeName }}. Seluruh unit dilengkapi informasi kondisi dan kelengkapan surat.</p>
             </div>
         </div>
     </footer>
