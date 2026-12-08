@@ -13,7 +13,7 @@ class StoreSalesTransactionRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->isKasir() ?? false;
     }
 
     /**
@@ -27,18 +27,17 @@ class StoreSalesTransactionRequest extends FormRequest
             'motor_id' => [
                 'required',
                 'integer',
-                Rule::exists('motors', 'id')->where(function ($query) {
+                Rule::exists('motors', 'id')->where(function ($query): void {
                     $query->where('status', '!=', 'terjual');
                 }),
             ],
             'nama_pembeli' => ['required', 'string', 'max:255'],
             'no_telepon_pembeli' => ['required', 'string', 'max:50'],
-            'alamat_pembeli' => ['nullable', 'string'],
+            'alamat_pembeli' => ['nullable', 'string', 'max:500'],
             'tanggal_transaksi' => ['required', 'date', 'before_or_equal:today'],
             'harga_jual' => ['required', 'integer', 'min:0'],
-            'harga_beli' => ['nullable', 'integer', 'min:0'],
-            'metode_pembayaran' => ['nullable', 'string', 'max:50'],
-            'catatan' => ['nullable', 'string'],
+            'metode_pembayaran' => ['required', 'string', 'in:Cash,Transfer Bank,Kredit'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -52,6 +51,7 @@ class StoreSalesTransactionRequest extends FormRequest
         return [
             'motor_id.exists' => 'Motor yang dipilih tidak ditemukan atau sudah berstatus terjual.',
             'tanggal_transaksi.before_or_equal' => 'Tanggal transaksi tidak boleh di masa depan.',
+            'metode_pembayaran.in' => 'Metode pembayaran harus Cash, Transfer Bank, atau Kredit.',
         ];
     }
 }
