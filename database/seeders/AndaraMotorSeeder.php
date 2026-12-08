@@ -5,10 +5,7 @@ namespace Database\Seeders;
 use App\Models\Motor;
 use App\Models\MotorPhoto;
 use App\Models\ShowroomSetting;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AndaraMotorSeeder extends Seeder
 {
@@ -17,22 +14,11 @@ class AndaraMotorSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Create Default Admin User
-        $initialPassword = env('ADMIN_INITIAL_PASSWORD', app()->isProduction() ? Str::password(16) : 'admin123');
+        // 1. Ensure 3 Role Accounts Exist (Admin, Kasir, Owner)
+        $this->call(RoleUserSeeder::class);
 
-        User::updateOrCreate(
-            ['email' => 'admin@andaramotor.com'],
-            [
-                'name' => 'Mohamed Ali Irsyad Ginting',
-                'username' => 'admin',
-                'password' => Hash::make($initialPassword),
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        // 2. Create Showroom Settings
-        ShowroomSetting::updateOrCreate(
+        // 2. Create Showroom Settings if missing (never overwrite local settings)
+        ShowroomSetting::firstOrCreate(
             ['id' => 1],
             [
                 'nama_showroom' => 'Andara Motor',
@@ -43,7 +29,11 @@ class AndaraMotorSeeder extends Seeder
             ]
         );
 
-        // 3. Realistic Motor Data
+        // 3. Seed Initial Motors only on empty database
+        if (Motor::query()->count() > 0) {
+            return;
+        }
+
         $motorsData = [
             [
                 'nama_motor' => 'Honda Vario 160 CBS Active Black',
