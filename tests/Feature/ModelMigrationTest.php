@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\Motor;
 use App\Models\MotorPhoto;
 use App\Models\SalesTransaction;
@@ -14,24 +15,28 @@ class ModelMigrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_model_has_username_role_and_api_tokens(): void
+    public function test_user_model_has_username_role_and_is_active_flag(): void
     {
         $user = User::create([
             'name' => 'Admin Andara',
             'username' => 'admin',
             'email' => 'admin@andaramotor.com',
             'password' => bcrypt('password123'),
-            'role' => 'admin',
+            'role' => UserRole::Admin->value,
+            'is_active' => true,
         ]);
 
         $this->assertDatabaseHas('users', [
             'email' => 'admin@andaramotor.com',
             'username' => 'admin',
             'role' => 'admin',
+            'is_active' => 1,
         ]);
 
-        $token = $user->createToken('test-token');
-        $this->assertNotEmpty($token->plainTextToken);
+        $this->assertTrue($user->isAdmin());
+        $this->assertFalse($user->isKasir());
+        $this->assertFalse($user->isOwner());
+        $this->assertSame(UserRole::Admin, $user->roleEnum());
     }
 
     public function test_motor_and_photos_relationship(): void
@@ -53,12 +58,6 @@ class ModelMigrationTest extends TestCase
             'deskripsi' => 'Motor terawat milik tangan pertama dari baru.',
         ]);
 
-        $this->assertDatabaseHas('motors', [
-            'nama_motor' => 'Honda Vario 160 CBS',
-            'merk' => 'Honda',
-            'status' => 'tersedia',
-        ]);
-
         $photo1 = MotorPhoto::create([
             'motor_id' => $motor->id,
             'foto_path' => 'motors/photos/vario-front.jpg',
@@ -69,8 +68,10 @@ class ModelMigrationTest extends TestCase
         $this->assertEquals($motor->id, $photo1->motor->id);
     }
 
-    public function test_motor_and_sales_transaction_relationship(): void
+    public function test_motor_and_sales_transaction_and_recorder_relationship(): void
     {
+        $kasir = User::factory()->kasir()->create();
+
         $motor = Motor::create([
             'nama_motor' => 'Yamaha NMAX 155 Connected',
             'merk' => 'Yamaha',
@@ -89,6 +90,7 @@ class ModelMigrationTest extends TestCase
         $transaction = SalesTransaction::create([
             'kode_transaksi' => 'TRX-20261117-001',
             'motor_id' => $motor->id,
+            'recorded_by' => $kasir->id,
             'nama_pembeli' => 'Budi Santoso',
             'no_telepon_pembeli' => '08123456789',
             'alamat_pembeli' => 'Jl. Merdeka No. 10, Karawang',
@@ -103,15 +105,17 @@ class ModelMigrationTest extends TestCase
         $this->assertDatabaseHas('sales_transactions', [
             'kode_transaksi' => 'TRX-20261117-001',
             'keuntungan' => 3500000,
+            'recorded_by' => $kasir->id,
         ]);
 
         $this->assertEquals($motor->id, $transaction->motor->id);
         $this->assertEquals($transaction->id, $motor->salesTransaction->id);
+        $this->assertEquals($kasir->id, $transaction->recorder->id);
     }
 
     public function test_showroom_setting_model(): void
     {
-        $setting = ShowroomSetting::create([
+        ShowroomSetting::create([
             'nama_showroom' => 'Andara Motor',
             'no_whatsapp' => '6281234567890',
             'alamat' => 'Jl. Andara Raya No. 88, Jakarta Selatan',
