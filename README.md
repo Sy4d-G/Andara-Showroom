@@ -4,7 +4,7 @@ Aplikasi web full-stack berbasis **Laravel 13 Blade MVC**, **Session Authenticat
 
 ---
 
-## Daftar Peran Pengguna & Hak Akses (W2, W3, W8)
+## Daftar Peran Pengguna & Hak Akses 
 
 Aplikasi menerapkan 3 peran internal yang terisolasi melalui middleware (`auth`, `active`, `role:...`) dan Laravel Policies, ditambah akses katalog publik untuk pengunjung:
 
@@ -17,7 +17,7 @@ Aplikasi menerapkan 3 peran internal yang terisolasi melalui middleware (`auth`,
 
 ---
 
-## Panduan Instalasi & Menjalankan Aplikasi (W12)
+## Panduan Instalasi & Menjalankan Aplikasi 
 
 ### 1. Prasyarat
 - PHP >= 8.3 (ekstensi `gd`, `exif`, `pdo_sqlite`/`pdo_mysql`, `zip`)
@@ -73,8 +73,8 @@ php artisan serve
 | **Owner Showroom** | `owner@andaramotor.com` | `owner` | `owner123` | `/owner/dashboard` |
 
 *Catatan:*
-- *Semua peran dapat masuk menggunakan **email** maupun **username** pada `/login`, serta mengubah profil dan kata sandi melalui `/profil` (W1).*
-- *Untuk menguji penegakan role (W2), login sebagai **Kasir** lalu coba akses URL `/admin/pengguna` atau `/owner/laporan` secara langsung — sistem akan menampilkan halaman `403 Forbidden`.*
+- *Semua peran dapat masuk menggunakan **email** maupun **username** pada `/login`, serta mengubah profil dan kata sandi melalui `/profil` .*
+- *Untuk menguji penegakan role , login sebagai **Kasir** lalu coba akses URL `/admin/pengguna` atau `/owner/laporan` secara langsung — sistem akan menampilkan halaman `403 Forbidden`.*
 
 ---
 
